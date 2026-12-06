@@ -1,4 +1,3 @@
-
 pkg load signal
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -21,8 +20,8 @@ titulos = {
 % PARAMETROS
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-fc = 300;
-ordem = 40;
+fc = 3300;
+ordem = 100;
 
 n_audios = numel(arquivos);
 
@@ -94,10 +93,27 @@ for k = 1:n_audios
 
     filtro_passa_baixa = fir1(ordem, wn_passa_baixa, 'low');
 
-    % Resposta em frequencia do filtro
+    % Resposta em frequencia do filtro (plotada manualmente para ter titulo)
+    [H, fH] = freqz(filtro_passa_baixa, 1, 4096, fs);
+
     fig3 = figure(10+k);
 
-    freqz(filtro_passa_baixa, 1, 1024, fs);
+    subplot(2,1,1);
+    plot(fH, 20*log10(abs(H)));
+    xlabel('Frequencia (Hz)');
+    ylabel('Magnitude (dB)');
+    title(['Resposta do filtro FIR passa-baixas (ordem ', num2str(ordem), ...
+           ', fc = ', num2str(fc), ' Hz) - ', titulos{k}]);
+    grid on;
+    xlim([0 fs/2]);
+
+    subplot(2,1,2);
+    plot(fH, unwrap(angle(H)));
+    xlabel('Frequencia (Hz)');
+    ylabel('Fase (rad)');
+    title('Resposta de fase');
+    grid on;
+    xlim([0 fs/2]);
 
     print(fig3, fullfile(pastaGraficos, ...
         [nomeBase '_Resposta_Filtro.png']), '-dpng', '-r300');
@@ -143,5 +159,3 @@ endfor
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % FIM DO PROCESSAMENTO
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-
