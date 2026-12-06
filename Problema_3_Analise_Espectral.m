@@ -1,6 +1,10 @@
 
 pkg load signal
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% ARQUIVOS DE AUDIO
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 arquivos = {
     'SinalRuidoso.wav',
     'SinalRuidoso_Ruido_Inicio.wav',
@@ -13,10 +17,25 @@ titulos = {
     'Ruido no Final'
 };
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PARAMETROS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 fc = 300;
 ordem = 40;
-n_audios = length(arquivos);
+
+n_audios = numel(arquivos);
+
+% Pasta para salvar as figuras
+pastaGraficos = 'Graficos';
+
+if exist(pastaGraficos, 'dir') ~= 7
+    mkdir(pastaGraficos);
+endif
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PROCESSAMENTO DOS AUDIOS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 for k = 1:n_audios
 
@@ -27,10 +46,16 @@ for k = 1:n_audios
     printf('Frequencia de amostragem: %d Hz\n', fs);
 
     ts = 1/fs;
-    Ntotal = length(y);
+    Ntotal = size(y, 1);
     tempo = (0:Ntotal-1)*ts;
 
-    figure(2*k-1);
+    nomeBase = strrep(arquivos{k}, '.wav', '');
+
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    % SINAL NO DOMINIO DO TEMPO
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+    fig1 = figure(2*k-1);
 
     plot(tempo, y);
     xlabel('Tempo (s)');
@@ -38,11 +63,18 @@ for k = 1:n_audios
     title(['Sinal de audio - ', titulos{k}]);
     grid on;
 
+    print(fig1, fullfile(pastaGraficos, ...
+        [nomeBase '_Tempo.png']), '-dpng', '-r300');
+
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    % FFT DO SINAL ORIGINAL
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
     Y = fft(y);
 
     f = (0:Ntotal-1)*(fs/Ntotal);
 
-    figure(2*k);
+    fig2 = figure(2*k);
 
     plot(f, abs(Y));
     xlabel('Frequencia (Hz)');
@@ -51,35 +83,65 @@ for k = 1:n_audios
     grid on;
     xlim([0 fs/2]);
 
+    print(fig2, fullfile(pastaGraficos, ...
+        [nomeBase '_FFT.png']), '-dpng', '-r300');
+
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    % PROJETO DO FILTRO FIR PASSA-BAIXAS
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
     wn_passa_baixa = fc/(fs/2);
 
     filtro_passa_baixa = fir1(ordem, wn_passa_baixa, 'low');
 
-    figure(7);
+    % Resposta em frequencia do filtro
+    fig3 = figure(10+k);
 
     freqz(filtro_passa_baixa, 1, 1024, fs);
 
+    print(fig3, fullfile(pastaGraficos, ...
+        [nomeBase '_Resposta_Filtro.png']), '-dpng', '-r300');
+
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    % FILTRAGEM DO SINAL
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
     sinalFiltrado = filter(filtro_passa_baixa, 1, y);
+
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    % FFT DO SINAL FILTRADO
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
     Y_filtrado = fft(sinalFiltrado);
 
-    figure(6+k);
+    fig4 = figure(7+k);
 
     plot(f, abs(Y_filtrado));
     xlabel('Frequencia (Hz)');
     ylabel('Magnitude');
-
     title(['Espectro filtrado - ', titulos{k}]);
-
     grid on;
     xlim([0 fs/2]);
 
-    nomeSaida = strrep(arquivos{k}, '.wav', '_Filtrado.wav');
+    print(fig4, fullfile(pastaGraficos, ...
+        [nomeBase '_FFT_Filtrado.png']), '-dpng', '-r300');
+
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    % SALVANDO O AUDIO FILTRADO
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+    nomeSaida = [nomeBase '_Filtrado.wav'];
 
     audiowrite(nomeSaida, sinalFiltrado, fs);
 
     printf('Audio filtrado salvo: %s\n', nomeSaida);
 
+    printf('Graficos salvos na pasta: %s\n', pastaGraficos);
+
 endfor
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% FIM DO PROCESSAMENTO
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
