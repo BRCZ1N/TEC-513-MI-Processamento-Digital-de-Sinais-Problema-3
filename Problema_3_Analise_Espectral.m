@@ -1,5 +1,5 @@
 pkg load signal
-[y,fs]=audioread('SinalRuidoso.wav');
+[y,fs]=audioread('Ruido.wav');
 printf("A frequência de amostragem é: %d Hz",fs)
 
 ts = 1/fs;
