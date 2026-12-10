@@ -76,6 +76,26 @@
  * memorias soma_a, soma_b e soma_y tem 1024 palavras de 32 bits cada. */
 #define MORPHE_SOMA_N_MAX       1024
 
+/* ---- FIR por janelamento (fir.v) ----------------------------------------*/
+/* Bloco maximo de entrada e numero maximo de coeficientes: iguais as
+memorias 
+ * fir_x/fir_y (4096 palavras) e fir_h (256 palavras) do Platform Designer.
+*/
+#define MORPHE_FIR_N_MAX 4096
+#define MORPHE_FIR_M_MAX 255
+
+/* FIR_ARQUIVO: onde a placa le e grava o WAV (32 bits mono, inteiro ou float).
+ * Sem pendrive: a pasta do servidor na placa (o cartao SD); o WAV chega la com
+ *   scp SinalRuidoso.wav root@IP_DA_PLACA:/root/morphe/
+ * Com pendrive: troque a pasta por "/mnt/usb" e descomente o dispositivo; o
+ * servidor monta o pendrive sozinho se o arquivo nao estiver la. */
+#define MORPHE_FIR_PASTA       "/root/morphe"
+/* #define MORPHE_FIR_DISPOSITIVO "/dev/sda1" */
+#define MORPHE_FIR_ENTRADA     "SinalRuidoso.wav"
+#define MORPHE_FIR_SAIDA       "saida_filtrada.wav"
+/* Maior arquivo aceito: 4 M amostras (~95 s a 44,1 kHz). */
+#define MORPHE_FIR_ARQ_MAX     (4 * 1024 * 1024)
+
 /* ---- Rede -------------------------------------------------------------- */
 
 /* Porta TCP padrao do servidor (cliente pode sobrescrever). */

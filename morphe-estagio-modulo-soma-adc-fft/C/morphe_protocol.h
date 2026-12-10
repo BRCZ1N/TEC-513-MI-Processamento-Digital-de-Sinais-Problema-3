@@ -66,6 +66,13 @@
 #define MORPHE_OP_ADC      7U   /* captura do LTC2308 a fs fixa (adc_captura.v) */
 #define MORPHE_OP_ADC_CONTINUO 8U   /* a mesma, sem limite de tamanho, em blocos */
 #define MORPHE_OP_SOMA     9U   /* y = a + b (soma.v), modulo de exemplo do roteiro */
+#define MORPHE_OP_FIR 10U /* y = h * x (FIR por janelamento); flags = wc/pi em Q0.16, n_h = M */
+/* FIR sobre um WAV guardado na placa (Problema 03): a placa le MORPHE_FIR_ENTRADA de
+ * MORPHE_FIR_PASTA, filtra em blocos no fir.v e grava MORPHE_FIR_SAIDA na mesma pasta.
+ * Pedido: so o cabecalho; flags = fc em Hz, n_h = M (impar, 3 a 255).
+ * Resposta: n_out = 1 + 2N int32: fs, x[0..N-1], y[0..N-1] (Q15.16);
+ * extra = janela (bits 1:0) e filtro ligado (bit 2), como no OP_FIR. */
+#define MORPHE_OP_FIR_ARQUIVO 11U
 
 /* Estado de cada bloco da resposta do ADC_CONTINUO. */
 #define MORPHE_ADC_BLOCO_SEGUE    0U
@@ -87,6 +94,8 @@
 /* A FPGA ainda esta com o bitstream de fabrica (placa recem-ligada); o
  * morphe-up.sh ainda nao programou o do Morphe nesta placa. */
 #define MORPHE_STATUS_FPGA_NAO_PREPARADA 8U
+/* FIR_ARQUIVO: nao conseguiu ler ou gravar o WAV na placa. */
+#define MORPHE_STATUS_ARQUIVO 9U
 
 #define MORPHE_HEADER_SIZE 20
 

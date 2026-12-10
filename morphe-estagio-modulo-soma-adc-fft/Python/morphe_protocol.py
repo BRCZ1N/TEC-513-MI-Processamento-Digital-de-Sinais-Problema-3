@@ -60,6 +60,8 @@ OP_PING = 3   # descoberta de servico
 OP_ADC  = 7   # captura do LTC2308 (adc_captura.v); n_h = divisor, flags = config
 OP_ADC_CONTINUO = 8   # a mesma, sem limite de tamanho: resposta em blocos
 OP_SOMA = 9   # y = a + b (soma.v), modulo de exemplo do roteiro
+OP_FIR = 10 # y = h * x, FIR por janelamento (fir.v)
+OP_FIR_ARQUIVO = 11 # o mesmo FIR, sobre um WAV guardado na placa (Problema 03)
 
 # Estado de cada bloco da resposta do OP_ADC_CONTINUO (ver morphe_protocol.h).
 ADC_BLOCO_SEGUE = 0
@@ -238,6 +240,112 @@ RESP_HEADER_SIZE = 20
 
 
 # ---- cliente TCP ----------------------------------------------------------
+
+def build_fir_request(x_q: np.ndarray, n_taps: int, wc_q16: int) -> bytes:
+    """
+    Monta um request FIR.
+
+    n_x = len(x_q)
+    n_h = n_taps (M)
+    flags = wc/pi em Q0.16 (1..65535).
+
+    x_q: inteiros Q15.16.
+    """
+
+    if not (0 < wc_q16 <= 65535):
+        raise ValueError('wc_q16 fora de 1..65535')
+
+    if n_taps < 3 or n_taps % 2 == 0:
+        raise ValueError('n_taps deve ser ímpar e maior ou igual a 3')
+
+    if len(x_q) < n_taps:
+        raise ValueError('O número de amostras deve ser >= n_taps')
+
+    hdr = struct.pack(
+        '>IHHHHII',
+        MAGIC_REQ,
+        VERSION,
+        OP_FIR,
+        DTYPE_INT32,
+        wc_q16,
+        len(x_q),
+        n_taps
+    )
+
+    return hdr + pack_samples(x_q, DTYPE_INT32)
+
+
+def decode_fir_response(resp: Response):
+    """
+    Decodifica a resposta FIR.
+
+    Retorna:
+        y_q: amostras em Q15.16 (inteiros).
+        info: dicionário com janela e estado do filtro.
+    """
+
+    if not resp.ok:
+        msg = resp.payload.decode('utf-8', 'replace')
+        raise RuntimeError('erro do servidor: ' + msg)
+
+    if resp.opcode != OP_FIR:
+        raise ValueError(
+            f'esperado opcode FIR, veio {resp.opcode}'
+        )
+
+    be = _np_dtype_be(resp.dtype_code)
+
+    y_q = np.frombuffer(
+        resp.payload,
+        dtype=be,
+        count=resp.n_out
+    ).astype(np.int64)
+
+    # Campo extra: bytes 16 a 19 do cabeçalho.
+    extra = int(resp.extra)
+
+    janela = extra & 0x03
+    ligado = bool((extra >> 2) & 0x01)
+
+    return y_q, {
+        'janela': janela,
+        'ligado': ligado
+    }
+
+
+def build_fir_arquivo_request(n_taps: int, fc_hz: int) -> bytes:
+    """
+    Pedido do FIR sobre o WAV guardado na placa: so o cabecalho.
+
+    flags = fc em Hz (1..65535); n_h = n_taps (M, impar, 3..255).
+    A placa le /root/morphe/SinalRuidoso.wav, filtra e grava
+    /root/morphe/saida_filtrada.wav; a janela vem das chaves.
+    """
+    if not (0 < fc_hz <= 65535):
+        raise ValueError('fc fora de 1..65535 Hz')
+    if n_taps < 3 or n_taps % 2 == 0:
+        raise ValueError('n_taps deve ser ímpar e maior ou igual a 3')
+    return struct.pack('>IHHHHII', MAGIC_REQ, VERSION, OP_FIR_ARQUIVO,
+                       DTYPE_INT32, int(fc_hz), 0, int(n_taps))
+
+
+def decode_fir_arquivo_response(resp: Response):
+    """
+    Resposta: [fs, x[0..N-1], y[0..N-1]] em int32 (x e y em Q15.16).
+
+    Retorna (fs, x_q, y_q, info), info como no decode_fir_response.
+    """
+    if not resp.ok:
+        raise RuntimeError('erro do servidor: ' + resp.payload.decode('utf-8', 'replace'))
+    if resp.opcode != OP_FIR_ARQUIVO:
+        raise ValueError(f'esperado opcode FIR_ARQUIVO, veio {resp.opcode}')
+    be = _np_dtype_be(resp.dtype_code)
+    w = np.frombuffer(resp.payload, dtype=be, count=resp.n_out).astype(np.int64)
+    n = (resp.n_out - 1) // 2
+    extra = int(resp.extra)
+    info = {'janela': extra & 0x03, 'ligado': bool((extra >> 2) & 0x01)}
+    return int(w[0]), w[1:1 + n], w[1 + n:1 + 2 * n], info
+
 
 def build_soma_request(a_q: np.ndarray, b_q: np.ndarray) -> bytes:
     """Pedido da SOMA: cabecalho com n_x = len(a) e n_h = len(b), depois as

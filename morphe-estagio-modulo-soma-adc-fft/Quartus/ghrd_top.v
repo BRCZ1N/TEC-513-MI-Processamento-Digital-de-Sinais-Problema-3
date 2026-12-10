@@ -254,6 +254,12 @@ localparam SOMA_DATA_WIDTH = 32;
 localparam SOMA_ADDR_WIDTH = 10;        // 1024 amostras
 localparam SOMA_N_SAMPLES  = 1024;
 
+// --- FIR por janelamento: y[j] = soma h[k]*x[j+M-1-k], fir.v ---
+localparam FIR_N_MAX = 4096;
+localparam FIR_M_MAX = 255;
+localparam FIR_ADDR_X = 12; // 4096 palavras (x e y)
+localparam FIR_ADDR_H = 8; // 256 palavras (h)
+
 
 /* -------------------------------------------------------------------------------------------
  * 2. FFT PERIPHERAL SIGNALS
@@ -363,6 +369,35 @@ wire [3:0]                        adc_buf_byteenable = 4'b1111;
 assign adc_buf_chipselect = 1'b1;
 assign adc_buf_clken      = 1'b1;
 
+// --- teste isolado do nucleo FIR
+wire [31:0] fir_teste_a; // HPS -> FPGA
+wire [31:0] fir_teste_b; // HPS -> FPGA
+wire [31:0] fir_teste_y; // FPGA -> HPS
+
+wire fir_start; // HPS -> FPGA
+wire fir_done; // FPGA -> HPS
+wire fir_busy, fir_err; // so para os LEDs
+wire [31:0] fir_nsamples; // HPS -> FPGA
+wire [31:0] fir_ntaps; // HPS -> FPGA
+
+// x[n]: o HPS escreve, o fir.v le
+wire [FIR_ADDR_X-1:0] fir_x_address;
+wire fir_x_clken, fir_x_chipselect, fir_x_write;
+wire [31:0] fir_x_readdata, fir_x_writedata;
+wire [3:0] fir_x_byteenable = 4'b1111;
+
+// h[k]: o HPS escreve, o fir.v le
+wire [FIR_ADDR_H-1:0] fir_h_address;
+wire fir_h_clken, fir_h_chipselect, fir_h_write;
+wire [31:0] fir_h_readdata, fir_h_writedata;
+wire [3:0] fir_h_byteenable = 4'b1111;
+
+// y[j]: o fir.v escreve, o HPS le
+wire [FIR_ADDR_X-1:0] fir_y_address;
+wire fir_y_clken, fir_y_chipselect, fir_y_write;
+wire [31:0] fir_y_readdata, fir_y_writedata;
+wire [3:0] fir_y_byteenable = 4'b1111;
+
 
 /* ===========================================================================================
  * ===========================================================================================
@@ -424,7 +459,11 @@ assign HEX5 = 7'h7F;
 
 wire [3:0] fft_debug_state;
 assign LEDR[3:0] = fft_debug_state;
-assign LEDR[9:4] = 6'b0;
+assign LEDR[4] = fir_busy; // processando
+assign LEDR[5] = fir_done; // terminou
+assign LEDR[6] = fir_err; // erro nos parametros
+assign LEDR[8:7] = SW[1:0]; // janela escolhida
+assign LEDR[9] = SW[2]; // filtro ligado
 
 // ===========================================================================================
 // INSTANTIATION: FFT Wrapper
@@ -569,6 +608,29 @@ soc_system u0 (
     .soma_y_readdata         (soma_y_readdata),
     .soma_y_writedata        (soma_y_writedata),
     .soma_y_byteenable       (soma_y_byteenable),
+
+    .fir_teste_a_export (fir_teste_a),
+	 .fir_teste_b_export (fir_teste_b),
+	 .fir_teste_y_export (fir_teste_y),
+	 
+	 .fir_start_export (fir_start),
+	 .fir_done_export (fir_done),
+	 .fir_nsamples_export (fir_nsamples),
+	 .fir_ntaps_export (fir_ntaps),
+	 .fir_sw_export (SW[3:0]),
+	 .fir_x_address (fir_x_address), .fir_x_clken (fir_x_clken), .fir_x_chipselect(fir_x_chipselect),
+	 .fir_x_write (fir_x_write), .fir_x_readdata (fir_x_readdata),
+	 .fir_x_writedata (fir_x_writedata),
+	 .fir_x_byteenable (fir_x_byteenable),
+	 .fir_h_address (fir_h_address), .fir_h_clken (fir_h_clken), .fir_h_chipselect(fir_h_chipselect),
+	 .fir_h_write (fir_h_write), .fir_h_readdata (fir_h_readdata),
+	 .fir_h_writedata (fir_h_writedata),
+	 .fir_h_byteenable (fir_h_byteenable),
+	 .fir_y_address (fir_y_address), .fir_y_clken (fir_y_clken), .fir_y_chipselect(fir_y_chipselect),
+	 .fir_y_write (fir_y_write), .fir_y_readdata (fir_y_readdata),
+	 .fir_y_writedata (fir_y_writedata),
+	 .fir_y_byteenable (fir_y_byteenable),
+	
 
     .adc_buf_address         (adc_buf_address),
     .adc_buf_clken           (adc_buf_clken),
@@ -756,6 +818,51 @@ soma #(
     .y_sram_chipselect (soma_y_chipselect),
     .y_sram_clken      (soma_y_clken),
     .y_sram_write      (soma_y_write)
+);
+
+fir_core fir_core_teste (
+	 .x (fir_teste_a),
+	 .h (fir_teste_b),
+	 .prod (), // nao usado neste teste
+	 .y (fir_teste_y)
+);
+
+fir #(
+	.DATA_WIDTH (32),
+	.ADDR_X_BITS (FIR_ADDR_X),
+	.ADDR_H_BITS (FIR_ADDR_H),
+	.N_MAX (FIR_N_MAX),
+	.M_MAX (FIR_M_MAX)
+) fir_inst (
+	.clk (CLOCK_50),
+	.reset_n (hps_fpga_reset_n),
+	.start (fir_start),
+	.done (fir_done),
+	.busy (fir_busy),
+	.err (fir_err),
+	.n_samples(fir_nsamples),
+	.n_taps (fir_ntaps),
+	
+	// x
+	.x_sram_readdata (fir_x_readdata),
+	.x_sram_address (fir_x_address),
+	.x_sram_chipselect (fir_x_chipselect),
+	.x_sram_clken (fir_x_clken),
+	.x_sram_write (fir_x_write),
+	
+	// h
+	.h_sram_readdata (fir_h_readdata),
+	.h_sram_address (fir_h_address),
+	.h_sram_chipselect (fir_h_chipselect),
+	.h_sram_clken (fir_h_clken),
+	.h_sram_write (fir_h_write),
+	
+	// y
+	.y_sram_address (fir_y_address),
+	.y_sram_wdata (fir_y_writedata),
+	.y_sram_chipselect (fir_y_chipselect),
+	.y_sram_clken (fir_y_clken),
+	.y_sram_write (fir_y_write)
 );
 
 endmodule

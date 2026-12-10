@@ -19,6 +19,7 @@ from aquisicao_window import AquisicaoWindow
 from fft_window import FFTWindow
 from comparator_window import ComparatorWindow
 from soma_window import SomaWindow
+from fir_window import FirWindow
 from tcp_panel import TcpConfigPanel
 
 # Créditos do rodapé, uma linha cada: (texto, perfil do LinkedIn ou ""). O
@@ -102,6 +103,7 @@ class MorpheMainWindow(tk.Tk):
             ("Aquisição  (ADC da placa)",      self._open_aquisicao),
             ("FFT  (1 sinal → FPGA)",          self._open_fft),
             ("Soma  (a + b → FPGA, exemplo do roteiro)", self._open_soma),
+            ("Filtro FIR (.wav → FPGA)",       self._open_fir),
         ]
         for label, cmd in primary_actions:
             ttk.Button(
@@ -214,6 +216,9 @@ class MorpheMainWindow(tk.Tk):
 
     def _open_soma(self):
         SomaWindow(self)
+
+    def _open_fir(self):
+        FirWindow(self)
 
     def _open_comparator(self):
         ComparatorWindow(self)

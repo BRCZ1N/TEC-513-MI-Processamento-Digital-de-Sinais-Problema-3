@@ -42,6 +42,11 @@ ADC_LSB_V: float = 4.096 / 4096
 # Espelho do MORPHE_SOMA_N_MAX do morphe_config.h.
 SOMA_N_MAX: int = 1024
 
+# ---- FIR por janelamento (fir.v) ------------------------------------------
+# Espelho do MORPHE_FIR_N_MAX e do MORPHE_FIR_M_MAX do morphe_config.h.
+FIR_N_MAX: int = 4096
+FIR_M_MAX: int = 255
+
 # ---- Rede ----------------------------------------------------------------
 
 #: Porta TCP padrao do servidor (cliente pode sobrescrever).
