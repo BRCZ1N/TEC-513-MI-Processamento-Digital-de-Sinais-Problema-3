@@ -56,7 +56,9 @@ class FirWindow(tk.Toplevel):
         self.y: Optional[np.ndarray] = None # saída da FPGA (ponto flutuante)
         self.h: Optional[np.ndarray] = None # coeficientes da referência
         self.fc_usada = None
-        self.espec = None # (f, dB entrada, dB saída, fonte)
+        self.fc_pedida = None
+        self.nome_saida = 'saida_filtrada'  # nome do arquivo salvo (muda a cada filtragem)
+        self.espec = None # (f, magnitude entrada, magnitude saída, fonte), escala linear
 
         self.var_fc = tk.IntVar(value=3000)
         self.var_M = tk.IntVar(value=101)
@@ -124,22 +126,22 @@ class FirWindow(tk.Toplevel):
         if self.h is not None:
             H = np.fft.rfft(self.h, 8192)
             f = np.arange(H.size) * self.fs / 8192
-            self.ax_h.plot(f, 20 * np.log10(np.abs(H) + 1e-12))
+            self.ax_h.plot(f, np.abs(H))  # escala linear: 1 = passa tudo, 0 = corta tudo
             self.ax_h.axvline(self.fc_usada, color='gray', ls='--', lw=0.8)
-            self.ax_h.set_ylim(-120, 10)
+            self.ax_h.set_ylim(-0.05, 1.15)
         
-        self.ax_h.set(title='Resposta do filtro |H(f)| (coeficientes de referência)', xlabel='frequência (Hz)', ylabel='dB')
+        self.ax_h.set(title='Resposta do filtro |H(f)| (coeficientes de referência)', xlabel='frequência (Hz)', ylabel='|H(f)|')
         if self.espec is not None:
             f, s_in, s_out, fonte = self.espec
             self.ax_s.plot(f, s_in, lw=0.8, label='entrada')
             self.ax_s.plot(f, s_out, lw=0.8, label='saída filtrada')
-            self.ax_s.set_ylim(-120, 10)
+            self.ax_s.set_ylim(-0.05, 1.1)
             self.ax_s.legend(loc='upper right')
-            self.ax_s.set_title(f'Espectro médio em dB (FFT de 1024 pontos: {fonte})')
+            self.ax_s.set_title(f'Espectro médio |X(f)| (FFT de 1024 pontos: {fonte})')
         else:
-            self.ax_s.set_title('Espectro médio em dB')
+            self.ax_s.set_title('Espectro médio |X(f)|')
         
-        self.ax_s.set(xlabel='frequência (Hz)', ylabel='dB (0 dB = pico da entrada)')
+        self.ax_s.set(xlabel='frequência (Hz)', ylabel='magnitude (1 = pico da entrada)')
         self.fig.tight_layout()
         self.canvas.draw_idle()
 
@@ -179,6 +181,8 @@ class FirWindow(tk.Toplevel):
         if M % 2 == 0:
             M += 1
             self.var_M.set(M)
+
+        self.fc_pedida = fc  # guarda o fc digitado, para o nome do arquivo salvo
 
         if not (3 <= M <= FIR_M_MAX) or self.x.size < M:
             messagebox.showerror(
@@ -393,12 +397,11 @@ class FirWindow(tk.Toplevel):
         pe = float(np.sum(err ** 2))
         snr = 10 * np.log10(float(np.sum(ref ** 2)) / pe) if pe > 0 else float('inf')
         fonte = 'FPGA' if fpga_ok else 'NumPy (fallback)'
-        ref_db = max(float(np.max(p_in)), 1e-20)
+        # magnitude linear (raiz da potência), normalizada pelo pico da entrada
+        ref_mag = max(float(np.sqrt(np.max(p_in))), 1e-20)
         f = np.arange(N_FFT // 2 + 1) * self.fs / N_FFT
         
-        self.espec = (f, 10 * np.log10(p_in / ref_db + 1e-12),
-        
-        10 * np.log10(p_out / ref_db + 1e-12), fonte)
+        self.espec = (f, np.sqrt(p_in) / ref_mag, np.sqrt(p_out) / ref_mag, fonte)
     
         self.y, self.h, self.fc_usada = y, h, wc * self.fs / (2 * np.pi)
         self._redraw()
@@ -406,6 +409,13 @@ class FirWindow(tk.Toplevel):
         self.btn_salvar.config(state='normal')
         
         nome = JANELAS[info['janela']] if info['janela'] is not None else '?'
+
+        # nome do arquivo salvo: janela + fc + M (ex.: saida_Hamming_fc3300_M101)
+        fc_nome = self.fc_pedida if self.fc_pedida is not None else int(round(self.fc_usada))
+        if info['ligado']:
+            self.nome_saida = f'saida_FPGA_{nome}_fc{fc_nome}_M{M}'
+        else:
+            self.nome_saida = 'saida_FPGA_Desligado'
         
         estado = f'janela {nome}' if info['ligado'] else 'filtro DESLIGADO (SW2 = 0), saída = entrada'
         self.status.set(('OK' if emax <= tol else 'ATENÇÃO') + f': {estado}; erro máx. {emax:.2e} (limite {tol:.2e}), ' f'SNR {snr:.1f} dB; FFT: {fonte}')
@@ -420,14 +430,15 @@ class FirWindow(tk.Toplevel):
         if self.y is None:
             return
         
-        caminho = filedialog.asksaveasfilename(title='Salvar áudio filtrado', defaultextension='.wav', initialfile='saida_filtrada.wav', filetypes=[('WAV', '*.wav')])
-
-        if not caminho:
-            return
+        # salva direto na pasta onde está este fir_window.py (a pasta Python)
+        pasta = os.path.dirname(os.path.abspath(__file__))
+        caminho = os.path.join(pasta, self.nome_saida + '.wav')
 
         try:
             salvar_wav(caminho, self.fs, self.y)
-            self.status.set(f'Salvo: {caminho}')
+            # salva também a imagem dos gráficos, com o mesmo nome (.png)
+            imagem = os.path.splitext(caminho)[0] + '.png'
+            self.fig.savefig(imagem, dpi=150, facecolor=self.fig.get_facecolor())
+            self.status.set(f'Salvo: {caminho}  e  {imagem}')
         except Exception as e:
             messagebox.showerror('Erro ao salvar', str(e))
-
