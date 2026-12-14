@@ -25,7 +25,7 @@ h_ideal = sin(wc*k) ./ (pi*k);
 h_ideal(k == 0) = wc/pi;
 
 %sin(wc*n) / pi*n;
-%Deslocando a Sinc então sin(wc*(n-M/2))/ pi*M/2
+%Deslocando a Sinc então sin(wc*(n-M/2))/ pi*(n-M/2)
 
 w_hanning  = 0.5  - 0.5*cos(2*pi*n/M);
 w_hamming  = 0.54 - 0.46*cos(2*pi*n/M);
