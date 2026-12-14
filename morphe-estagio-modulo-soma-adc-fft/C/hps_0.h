@@ -32,6 +32,26 @@
 #define ONCHIP_MEMORY2_0_END 0xffff
 
 /*
+ * Macros for device 'fir_x', class 'altera_avalon_onchip_memory2'
+ * The macros are prefixed with 'FIR_X_'.
+ */
+#define FIR_X_COMPONENT_TYPE altera_avalon_onchip_memory2
+#define FIR_X_COMPONENT_NAME fir_x
+#define FIR_X_BASE 0x10000
+#define FIR_X_SPAN 16384
+#define FIR_X_END 0x13fff
+
+/*
+ * Macros for device 'fir_y', class 'altera_avalon_onchip_memory2'
+ * The macros are prefixed with 'FIR_Y_'.
+ */
+#define FIR_Y_COMPONENT_TYPE altera_avalon_onchip_memory2
+#define FIR_Y_COMPONENT_NAME fir_y
+#define FIR_Y_BASE 0x14000
+#define FIR_Y_SPAN 16384
+#define FIR_Y_END 0x17fff
+
+/*
  * Macros for device 'fft_yn_re', class 'altera_avalon_onchip_memory2'
  * The macros are prefixed with 'FFT_YN_RE_'.
  */
@@ -72,6 +92,16 @@
 #define FFT_XN_IMAG_END 0x1bfff
 
 /*
+ * Macros for device 'fir_h', class 'altera_avalon_onchip_memory2'
+ * The macros are prefixed with 'FIR_H_'.
+ */
+#define FIR_H_COMPONENT_TYPE altera_avalon_onchip_memory2
+#define FIR_H_COMPONENT_NAME fir_h
+#define FIR_H_BASE 0x1c000
+#define FIR_H_SPAN 1024
+#define FIR_H_END 0x1c3ff
+
+/*
  * Macros for device 'adc_buf', class 'altera_avalon_onchip_memory2'
  * The macros are prefixed with 'ADC_BUF_'.
  */
@@ -80,6 +110,36 @@
 #define ADC_BUF_BASE 0x20000
 #define ADC_BUF_SPAN 131072
 #define ADC_BUF_END 0x3ffff
+
+/*
+ * Macros for device 'soma_a', class 'altera_avalon_onchip_memory2'
+ * The macros are prefixed with 'SOMA_A_'.
+ */
+#define SOMA_A_COMPONENT_TYPE altera_avalon_onchip_memory2
+#define SOMA_A_COMPONENT_NAME soma_a
+#define SOMA_A_BASE 0x40000
+#define SOMA_A_SPAN 4096
+#define SOMA_A_END 0x40fff
+
+/*
+ * Macros for device 'soma_b', class 'altera_avalon_onchip_memory2'
+ * The macros are prefixed with 'SOMA_B_'.
+ */
+#define SOMA_B_COMPONENT_TYPE altera_avalon_onchip_memory2
+#define SOMA_B_COMPONENT_NAME soma_b
+#define SOMA_B_BASE 0x41000
+#define SOMA_B_SPAN 4096
+#define SOMA_B_END 0x41fff
+
+/*
+ * Macros for device 'soma_y', class 'altera_avalon_onchip_memory2'
+ * The macros are prefixed with 'SOMA_Y_'.
+ */
+#define SOMA_Y_COMPONENT_TYPE altera_avalon_onchip_memory2
+#define SOMA_Y_COMPONENT_NAME soma_y
+#define SOMA_Y_BASE 0x42000
+#define SOMA_Y_SPAN 4096
+#define SOMA_Y_END 0x42fff
 
 /*
  * Macros for device 'fft_bfp_exponent', class 'altera_avalon_pio'
@@ -182,6 +242,136 @@
 #define ADC_CONTADOR_END 0x12f
 
 /*
+ * Macros for device 'soma_start', class 'altera_avalon_pio'
+ * The macros are prefixed with 'SOMA_START_'.
+ */
+#define SOMA_START_COMPONENT_TYPE altera_avalon_pio
+#define SOMA_START_COMPONENT_NAME soma_start
+#define SOMA_START_BASE 0x130
+#define SOMA_START_SPAN 16
+#define SOMA_START_END 0x13f
+
+/*
+ * Macros for device 'soma_done', class 'altera_avalon_pio'
+ * The macros are prefixed with 'SOMA_DONE_'.
+ */
+#define SOMA_DONE_COMPONENT_TYPE altera_avalon_pio
+#define SOMA_DONE_COMPONENT_NAME soma_done
+#define SOMA_DONE_BASE 0x140
+#define SOMA_DONE_SPAN 16
+#define SOMA_DONE_END 0x14f
+
+/*
+ * Macros for device 'soma_teste_a', class 'altera_avalon_pio'
+ * The macros are prefixed with 'SOMA_TESTE_A_'.
+ */
+#define SOMA_TESTE_A_COMPONENT_TYPE altera_avalon_pio
+#define SOMA_TESTE_A_COMPONENT_NAME soma_teste_a
+#define SOMA_TESTE_A_BASE 0x150
+#define SOMA_TESTE_A_SPAN 16
+#define SOMA_TESTE_A_END 0x15f
+
+/*
+ * Macros for device 'soma_teste_b', class 'altera_avalon_pio'
+ * The macros are prefixed with 'SOMA_TESTE_B_'.
+ */
+#define SOMA_TESTE_B_COMPONENT_TYPE altera_avalon_pio
+#define SOMA_TESTE_B_COMPONENT_NAME soma_teste_b
+#define SOMA_TESTE_B_BASE 0x160
+#define SOMA_TESTE_B_SPAN 16
+#define SOMA_TESTE_B_END 0x16f
+
+/*
+ * Macros for device 'soma_teste_y', class 'altera_avalon_pio'
+ * The macros are prefixed with 'SOMA_TESTE_Y_'.
+ */
+#define SOMA_TESTE_Y_COMPONENT_TYPE altera_avalon_pio
+#define SOMA_TESTE_Y_COMPONENT_NAME soma_teste_y
+#define SOMA_TESTE_Y_BASE 0x170
+#define SOMA_TESTE_Y_SPAN 16
+#define SOMA_TESTE_Y_END 0x17f
+
+/*
+ * Macros for device 'fir_teste_a', class 'altera_avalon_pio'
+ * The macros are prefixed with 'FIR_TESTE_A_'.
+ */
+#define FIR_TESTE_A_COMPONENT_TYPE altera_avalon_pio
+#define FIR_TESTE_A_COMPONENT_NAME fir_teste_a
+#define FIR_TESTE_A_BASE 0x180
+#define FIR_TESTE_A_SPAN 16
+#define FIR_TESTE_A_END 0x18f
+
+/*
+ * Macros for device 'fir_teste_b', class 'altera_avalon_pio'
+ * The macros are prefixed with 'FIR_TESTE_B_'.
+ */
+#define FIR_TESTE_B_COMPONENT_TYPE altera_avalon_pio
+#define FIR_TESTE_B_COMPONENT_NAME fir_teste_b
+#define FIR_TESTE_B_BASE 0x190
+#define FIR_TESTE_B_SPAN 16
+#define FIR_TESTE_B_END 0x19f
+
+/*
+ * Macros for device 'fir_teste_y', class 'altera_avalon_pio'
+ * The macros are prefixed with 'FIR_TESTE_Y_'.
+ */
+#define FIR_TESTE_Y_COMPONENT_TYPE altera_avalon_pio
+#define FIR_TESTE_Y_COMPONENT_NAME fir_teste_y
+#define FIR_TESTE_Y_BASE 0x1a0
+#define FIR_TESTE_Y_SPAN 16
+#define FIR_TESTE_Y_END 0x1af
+
+/*
+ * Macros for device 'fir_start', class 'altera_avalon_pio'
+ * The macros are prefixed with 'FIR_START_'.
+ */
+#define FIR_START_COMPONENT_TYPE altera_avalon_pio
+#define FIR_START_COMPONENT_NAME fir_start
+#define FIR_START_BASE 0x1b0
+#define FIR_START_SPAN 16
+#define FIR_START_END 0x1bf
+
+/*
+ * Macros for device 'fir_done', class 'altera_avalon_pio'
+ * The macros are prefixed with 'FIR_DONE_'.
+ */
+#define FIR_DONE_COMPONENT_TYPE altera_avalon_pio
+#define FIR_DONE_COMPONENT_NAME fir_done
+#define FIR_DONE_BASE 0x1c0
+#define FIR_DONE_SPAN 16
+#define FIR_DONE_END 0x1cf
+
+/*
+ * Macros for device 'fir_nsamples', class 'altera_avalon_pio'
+ * The macros are prefixed with 'FIR_NSAMPLES_'.
+ */
+#define FIR_NSAMPLES_COMPONENT_TYPE altera_avalon_pio
+#define FIR_NSAMPLES_COMPONENT_NAME fir_nsamples
+#define FIR_NSAMPLES_BASE 0x1d0
+#define FIR_NSAMPLES_SPAN 16
+#define FIR_NSAMPLES_END 0x1df
+
+/*
+ * Macros for device 'fir_ntaps', class 'altera_avalon_pio'
+ * The macros are prefixed with 'FIR_NTAPS_'.
+ */
+#define FIR_NTAPS_COMPONENT_TYPE altera_avalon_pio
+#define FIR_NTAPS_COMPONENT_NAME fir_ntaps
+#define FIR_NTAPS_BASE 0x1e0
+#define FIR_NTAPS_SPAN 16
+#define FIR_NTAPS_END 0x1ef
+
+/*
+ * Macros for device 'fir_sw', class 'altera_avalon_pio'
+ * The macros are prefixed with 'FIR_SW_'.
+ */
+#define FIR_SW_COMPONENT_TYPE altera_avalon_pio
+#define FIR_SW_COMPONENT_NAME fir_sw
+#define FIR_SW_BASE 0x1f0
+#define FIR_SW_SPAN 16
+#define FIR_SW_END 0x1ff
+
+/*
  * Macros for device 'sysid_qsys', class 'altera_avalon_sysid_qsys'
  * The macros are prefixed with 'SYSID_QSYS_'.
  */
@@ -191,7 +381,7 @@
 #define SYSID_QSYS_SPAN 8
 #define SYSID_QSYS_END 0x10007
 #define SYSID_QSYS_ID 2899645186u
-#define SYSID_QSYS_TIMESTAMP 1793120442u
+#define SYSID_QSYS_TIMESTAMP 1796908670u
 
 /*
  * Macros for device 'jtag_uart', class 'altera_avalon_jtag_uart'

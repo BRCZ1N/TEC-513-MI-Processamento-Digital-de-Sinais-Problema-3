@@ -124,7 +124,62 @@
 			adc_config_export                     : out   std_logic_vector(6 downto 0);                     -- export
 			adc_divisor_export                    : out   std_logic_vector(31 downto 0);                    -- export
 			adc_namostras_export                  : out   std_logic_vector(15 downto 0);                    -- export
-			adc_contador_export                   : in    std_logic_vector(31 downto 0) := (others => 'X')  -- export
+			adc_contador_export                   : in    std_logic_vector(31 downto 0) := (others => 'X'); -- export
+			soma_teste_a_export                   : out   std_logic_vector(31 downto 0);                    -- export
+			soma_teste_b_export                   : out   std_logic_vector(31 downto 0);                    -- export
+			soma_teste_y_export                   : in    std_logic_vector(31 downto 0) := (others => 'X'); -- export
+			soma_a_address                        : in    std_logic_vector(9 downto 0)  := (others => 'X'); -- address
+			soma_a_clken                          : in    std_logic                     := 'X';             -- clken
+			soma_a_chipselect                     : in    std_logic                     := 'X';             -- chipselect
+			soma_a_write                          : in    std_logic                     := 'X';             -- write
+			soma_a_readdata                       : out   std_logic_vector(31 downto 0);                    -- readdata
+			soma_a_writedata                      : in    std_logic_vector(31 downto 0) := (others => 'X'); -- writedata
+			soma_a_byteenable                     : in    std_logic_vector(3 downto 0)  := (others => 'X'); -- byteenable
+			soma_b_address                        : in    std_logic_vector(9 downto 0)  := (others => 'X'); -- address
+			soma_b_clken                          : in    std_logic                     := 'X';             -- clken
+			soma_b_chipselect                     : in    std_logic                     := 'X';             -- chipselect
+			soma_b_write                          : in    std_logic                     := 'X';             -- write
+			soma_b_readdata                       : out   std_logic_vector(31 downto 0);                    -- readdata
+			soma_b_writedata                      : in    std_logic_vector(31 downto 0) := (others => 'X'); -- writedata
+			soma_b_byteenable                     : in    std_logic_vector(3 downto 0)  := (others => 'X'); -- byteenable
+			soma_y_address                        : in    std_logic_vector(9 downto 0)  := (others => 'X'); -- address
+			soma_y_clken                          : in    std_logic                     := 'X';             -- clken
+			soma_y_chipselect                     : in    std_logic                     := 'X';             -- chipselect
+			soma_y_write                          : in    std_logic                     := 'X';             -- write
+			soma_y_readdata                       : out   std_logic_vector(31 downto 0);                    -- readdata
+			soma_y_writedata                      : in    std_logic_vector(31 downto 0) := (others => 'X'); -- writedata
+			soma_y_byteenable                     : in    std_logic_vector(3 downto 0)  := (others => 'X'); -- byteenable
+			soma_start_export                     : out   std_logic;                                        -- export
+			soma_done_export                      : in    std_logic                     := 'X';             -- export
+			fir_done_export                       : in    std_logic                     := 'X';             -- export
+			fir_h_address                         : in    std_logic_vector(7 downto 0)  := (others => 'X'); -- address
+			fir_h_clken                           : in    std_logic                     := 'X';             -- clken
+			fir_h_chipselect                      : in    std_logic                     := 'X';             -- chipselect
+			fir_h_write                           : in    std_logic                     := 'X';             -- write
+			fir_h_readdata                        : out   std_logic_vector(31 downto 0);                    -- readdata
+			fir_h_writedata                       : in    std_logic_vector(31 downto 0) := (others => 'X'); -- writedata
+			fir_h_byteenable                      : in    std_logic_vector(3 downto 0)  := (others => 'X'); -- byteenable
+			fir_nsamples_export                   : out   std_logic_vector(31 downto 0);                    -- export
+			fir_ntaps_export                      : out   std_logic_vector(31 downto 0);                    -- export
+			fir_start_export                      : out   std_logic;                                        -- export
+			fir_sw_export                         : in    std_logic_vector(3 downto 0)  := (others => 'X'); -- export
+			fir_teste_a_export                    : out   std_logic_vector(31 downto 0);                    -- export
+			fir_teste_b_export                    : out   std_logic_vector(31 downto 0);                    -- export
+			fir_teste_y_export                    : in    std_logic_vector(31 downto 0) := (others => 'X'); -- export
+			fir_x_address                         : in    std_logic_vector(11 downto 0) := (others => 'X'); -- address
+			fir_x_clken                           : in    std_logic                     := 'X';             -- clken
+			fir_x_chipselect                      : in    std_logic                     := 'X';             -- chipselect
+			fir_x_write                           : in    std_logic                     := 'X';             -- write
+			fir_x_readdata                        : out   std_logic_vector(31 downto 0);                    -- readdata
+			fir_x_writedata                       : in    std_logic_vector(31 downto 0) := (others => 'X'); -- writedata
+			fir_x_byteenable                      : in    std_logic_vector(3 downto 0)  := (others => 'X'); -- byteenable
+			fir_y_address                         : in    std_logic_vector(11 downto 0) := (others => 'X'); -- address
+			fir_y_clken                           : in    std_logic                     := 'X';             -- clken
+			fir_y_chipselect                      : in    std_logic                     := 'X';             -- chipselect
+			fir_y_write                           : in    std_logic                     := 'X';             -- write
+			fir_y_readdata                        : out   std_logic_vector(31 downto 0);                    -- readdata
+			fir_y_writedata                       : in    std_logic_vector(31 downto 0) := (others => 'X'); -- writedata
+			fir_y_byteenable                      : in    std_logic_vector(3 downto 0)  := (others => 'X')  -- byteenable
 		);
 	end component soc_system;
 

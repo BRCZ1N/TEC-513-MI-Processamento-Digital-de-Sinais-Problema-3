@@ -128,7 +128,62 @@ module soc_system (
 		output wire [6:0]  adc_config_export,                     //                adc_config.export
 		output wire [31:0] adc_divisor_export,                    //               adc_divisor.export
 		output wire [15:0] adc_namostras_export,                  //             adc_namostras.export
-		input  wire [31:0] adc_contador_export                    //              adc_contador.export
+		input  wire [31:0] adc_contador_export,                   //              adc_contador.export
+		output wire [31:0] soma_teste_a_export,                   //              soma_teste_a.export
+		output wire [31:0] soma_teste_b_export,                   //              soma_teste_b.export
+		input  wire [31:0] soma_teste_y_export,                   //              soma_teste_y.export
+		input  wire [9:0]  soma_a_address,                        //                    soma_a.address
+		input  wire        soma_a_clken,                          //                          .clken
+		input  wire        soma_a_chipselect,                     //                          .chipselect
+		input  wire        soma_a_write,                          //                          .write
+		output wire [31:0] soma_a_readdata,                       //                          .readdata
+		input  wire [31:0] soma_a_writedata,                      //                          .writedata
+		input  wire [3:0]  soma_a_byteenable,                     //                          .byteenable
+		input  wire [9:0]  soma_b_address,                        //                    soma_b.address
+		input  wire        soma_b_clken,                          //                          .clken
+		input  wire        soma_b_chipselect,                     //                          .chipselect
+		input  wire        soma_b_write,                          //                          .write
+		output wire [31:0] soma_b_readdata,                       //                          .readdata
+		input  wire [31:0] soma_b_writedata,                      //                          .writedata
+		input  wire [3:0]  soma_b_byteenable,                     //                          .byteenable
+		input  wire [9:0]  soma_y_address,                        //                    soma_y.address
+		input  wire        soma_y_clken,                          //                          .clken
+		input  wire        soma_y_chipselect,                     //                          .chipselect
+		input  wire        soma_y_write,                          //                          .write
+		output wire [31:0] soma_y_readdata,                       //                          .readdata
+		input  wire [31:0] soma_y_writedata,                      //                          .writedata
+		input  wire [3:0]  soma_y_byteenable,                     //                          .byteenable
+		output wire        soma_start_export,                     //                soma_start.export
+		input  wire        soma_done_export,                      //                 soma_done.export
+		input  wire        fir_done_export,                       //                  fir_done.export
+		input  wire [7:0]  fir_h_address,                         //                     fir_h.address
+		input  wire        fir_h_clken,                           //                          .clken
+		input  wire        fir_h_chipselect,                      //                          .chipselect
+		input  wire        fir_h_write,                           //                          .write
+		output wire [31:0] fir_h_readdata,                        //                          .readdata
+		input  wire [31:0] fir_h_writedata,                       //                          .writedata
+		input  wire [3:0]  fir_h_byteenable,                      //                          .byteenable
+		output wire [31:0] fir_nsamples_export,                   //              fir_nsamples.export
+		output wire [31:0] fir_ntaps_export,                      //                 fir_ntaps.export
+		output wire        fir_start_export,                      //                 fir_start.export
+		input  wire [3:0]  fir_sw_export,                         //                    fir_sw.export
+		output wire [31:0] fir_teste_a_export,                    //               fir_teste_a.export
+		output wire [31:0] fir_teste_b_export,                    //               fir_teste_b.export
+		input  wire [31:0] fir_teste_y_export,                    //               fir_teste_y.export
+		input  wire [11:0] fir_x_address,                         //                     fir_x.address
+		input  wire        fir_x_clken,                           //                          .clken
+		input  wire        fir_x_chipselect,                      //                          .chipselect
+		input  wire        fir_x_write,                           //                          .write
+		output wire [31:0] fir_x_readdata,                        //                          .readdata
+		input  wire [31:0] fir_x_writedata,                       //                          .writedata
+		input  wire [3:0]  fir_x_byteenable,                      //                          .byteenable
+		input  wire [11:0] fir_y_address,                         //                     fir_y.address
+		input  wire        fir_y_clken,                           //                          .clken
+		input  wire        fir_y_chipselect,                      //                          .chipselect
+		input  wire        fir_y_write,                           //                          .write
+		output wire [31:0] fir_y_readdata,                        //                          .readdata
+		input  wire [31:0] fir_y_writedata,                       //                          .writedata
+		input  wire [3:0]  fir_y_byteenable                       //                          .byteenable
 	);
 
 	wire   [1:0] hps_0_h2f_axi_master_awburst;                              // hps_0:h2f_AWBURST -> mm_interconnect_0:hps_0_h2f_axi_master_awburst
@@ -253,6 +308,48 @@ module soc_system (
 	wire         mm_interconnect_0_adc_buf_s2_write;                        // mm_interconnect_0:adc_buf_s2_write -> adc_buf:write2
 	wire  [31:0] mm_interconnect_0_adc_buf_s2_writedata;                    // mm_interconnect_0:adc_buf_s2_writedata -> adc_buf:writedata2
 	wire         mm_interconnect_0_adc_buf_s2_clken;                        // mm_interconnect_0:adc_buf_s2_clken -> adc_buf:clken2
+	wire         mm_interconnect_0_soma_a_s2_chipselect;                    // mm_interconnect_0:soma_a_s2_chipselect -> soma_a:chipselect2
+	wire  [31:0] mm_interconnect_0_soma_a_s2_readdata;                      // soma_a:readdata2 -> mm_interconnect_0:soma_a_s2_readdata
+	wire   [9:0] mm_interconnect_0_soma_a_s2_address;                       // mm_interconnect_0:soma_a_s2_address -> soma_a:address2
+	wire   [3:0] mm_interconnect_0_soma_a_s2_byteenable;                    // mm_interconnect_0:soma_a_s2_byteenable -> soma_a:byteenable2
+	wire         mm_interconnect_0_soma_a_s2_write;                         // mm_interconnect_0:soma_a_s2_write -> soma_a:write2
+	wire  [31:0] mm_interconnect_0_soma_a_s2_writedata;                     // mm_interconnect_0:soma_a_s2_writedata -> soma_a:writedata2
+	wire         mm_interconnect_0_soma_a_s2_clken;                         // mm_interconnect_0:soma_a_s2_clken -> soma_a:clken2
+	wire         mm_interconnect_0_soma_b_s2_chipselect;                    // mm_interconnect_0:soma_b_s2_chipselect -> soma_b:chipselect2
+	wire  [31:0] mm_interconnect_0_soma_b_s2_readdata;                      // soma_b:readdata2 -> mm_interconnect_0:soma_b_s2_readdata
+	wire   [9:0] mm_interconnect_0_soma_b_s2_address;                       // mm_interconnect_0:soma_b_s2_address -> soma_b:address2
+	wire   [3:0] mm_interconnect_0_soma_b_s2_byteenable;                    // mm_interconnect_0:soma_b_s2_byteenable -> soma_b:byteenable2
+	wire         mm_interconnect_0_soma_b_s2_write;                         // mm_interconnect_0:soma_b_s2_write -> soma_b:write2
+	wire  [31:0] mm_interconnect_0_soma_b_s2_writedata;                     // mm_interconnect_0:soma_b_s2_writedata -> soma_b:writedata2
+	wire         mm_interconnect_0_soma_b_s2_clken;                         // mm_interconnect_0:soma_b_s2_clken -> soma_b:clken2
+	wire         mm_interconnect_0_soma_y_s2_chipselect;                    // mm_interconnect_0:soma_y_s2_chipselect -> soma_y:chipselect2
+	wire  [31:0] mm_interconnect_0_soma_y_s2_readdata;                      // soma_y:readdata2 -> mm_interconnect_0:soma_y_s2_readdata
+	wire   [9:0] mm_interconnect_0_soma_y_s2_address;                       // mm_interconnect_0:soma_y_s2_address -> soma_y:address2
+	wire   [3:0] mm_interconnect_0_soma_y_s2_byteenable;                    // mm_interconnect_0:soma_y_s2_byteenable -> soma_y:byteenable2
+	wire         mm_interconnect_0_soma_y_s2_write;                         // mm_interconnect_0:soma_y_s2_write -> soma_y:write2
+	wire  [31:0] mm_interconnect_0_soma_y_s2_writedata;                     // mm_interconnect_0:soma_y_s2_writedata -> soma_y:writedata2
+	wire         mm_interconnect_0_soma_y_s2_clken;                         // mm_interconnect_0:soma_y_s2_clken -> soma_y:clken2
+	wire         mm_interconnect_0_fir_x_s2_chipselect;                     // mm_interconnect_0:fir_x_s2_chipselect -> fir_x:chipselect2
+	wire  [31:0] mm_interconnect_0_fir_x_s2_readdata;                       // fir_x:readdata2 -> mm_interconnect_0:fir_x_s2_readdata
+	wire  [11:0] mm_interconnect_0_fir_x_s2_address;                        // mm_interconnect_0:fir_x_s2_address -> fir_x:address2
+	wire   [3:0] mm_interconnect_0_fir_x_s2_byteenable;                     // mm_interconnect_0:fir_x_s2_byteenable -> fir_x:byteenable2
+	wire         mm_interconnect_0_fir_x_s2_write;                          // mm_interconnect_0:fir_x_s2_write -> fir_x:write2
+	wire  [31:0] mm_interconnect_0_fir_x_s2_writedata;                      // mm_interconnect_0:fir_x_s2_writedata -> fir_x:writedata2
+	wire         mm_interconnect_0_fir_x_s2_clken;                          // mm_interconnect_0:fir_x_s2_clken -> fir_x:clken2
+	wire         mm_interconnect_0_fir_y_s2_chipselect;                     // mm_interconnect_0:fir_y_s2_chipselect -> fir_y:chipselect2
+	wire  [31:0] mm_interconnect_0_fir_y_s2_readdata;                       // fir_y:readdata2 -> mm_interconnect_0:fir_y_s2_readdata
+	wire  [11:0] mm_interconnect_0_fir_y_s2_address;                        // mm_interconnect_0:fir_y_s2_address -> fir_y:address2
+	wire   [3:0] mm_interconnect_0_fir_y_s2_byteenable;                     // mm_interconnect_0:fir_y_s2_byteenable -> fir_y:byteenable2
+	wire         mm_interconnect_0_fir_y_s2_write;                          // mm_interconnect_0:fir_y_s2_write -> fir_y:write2
+	wire  [31:0] mm_interconnect_0_fir_y_s2_writedata;                      // mm_interconnect_0:fir_y_s2_writedata -> fir_y:writedata2
+	wire         mm_interconnect_0_fir_y_s2_clken;                          // mm_interconnect_0:fir_y_s2_clken -> fir_y:clken2
+	wire         mm_interconnect_0_fir_h_s2_chipselect;                     // mm_interconnect_0:fir_h_s2_chipselect -> fir_h:chipselect2
+	wire  [31:0] mm_interconnect_0_fir_h_s2_readdata;                       // fir_h:readdata2 -> mm_interconnect_0:fir_h_s2_readdata
+	wire   [7:0] mm_interconnect_0_fir_h_s2_address;                        // mm_interconnect_0:fir_h_s2_address -> fir_h:address2
+	wire   [3:0] mm_interconnect_0_fir_h_s2_byteenable;                     // mm_interconnect_0:fir_h_s2_byteenable -> fir_h:byteenable2
+	wire         mm_interconnect_0_fir_h_s2_write;                          // mm_interconnect_0:fir_h_s2_write -> fir_h:write2
+	wire  [31:0] mm_interconnect_0_fir_h_s2_writedata;                      // mm_interconnect_0:fir_h_s2_writedata -> fir_h:writedata2
+	wire         mm_interconnect_0_fir_h_s2_clken;                          // mm_interconnect_0:fir_h_s2_clken -> fir_h:clken2
 	wire         mm_interconnect_0_jtag_uart_avalon_jtag_slave_chipselect;  // mm_interconnect_0:jtag_uart_avalon_jtag_slave_chipselect -> jtag_uart:av_chipselect
 	wire  [31:0] mm_interconnect_0_jtag_uart_avalon_jtag_slave_readdata;    // jtag_uart:av_readdata -> mm_interconnect_0:jtag_uart_avalon_jtag_slave_readdata
 	wire         mm_interconnect_0_jtag_uart_avalon_jtag_slave_waitrequest; // jtag_uart:av_waitrequest -> mm_interconnect_0:jtag_uart_avalon_jtag_slave_waitrequest
@@ -303,6 +400,56 @@ module soc_system (
 	wire  [31:0] mm_interconnect_0_adc_namostras_s1_writedata;              // mm_interconnect_0:adc_namostras_s1_writedata -> adc_namostras:writedata
 	wire  [31:0] mm_interconnect_0_adc_contador_s1_readdata;                // adc_contador:readdata -> mm_interconnect_0:adc_contador_s1_readdata
 	wire   [1:0] mm_interconnect_0_adc_contador_s1_address;                 // mm_interconnect_0:adc_contador_s1_address -> adc_contador:address
+	wire         mm_interconnect_0_soma_teste_a_s1_chipselect;              // mm_interconnect_0:soma_teste_a_s1_chipselect -> soma_teste_a:chipselect
+	wire  [31:0] mm_interconnect_0_soma_teste_a_s1_readdata;                // soma_teste_a:readdata -> mm_interconnect_0:soma_teste_a_s1_readdata
+	wire   [1:0] mm_interconnect_0_soma_teste_a_s1_address;                 // mm_interconnect_0:soma_teste_a_s1_address -> soma_teste_a:address
+	wire         mm_interconnect_0_soma_teste_a_s1_write;                   // mm_interconnect_0:soma_teste_a_s1_write -> soma_teste_a:write_n
+	wire  [31:0] mm_interconnect_0_soma_teste_a_s1_writedata;               // mm_interconnect_0:soma_teste_a_s1_writedata -> soma_teste_a:writedata
+	wire         mm_interconnect_0_soma_teste_b_s1_chipselect;              // mm_interconnect_0:soma_teste_b_s1_chipselect -> soma_teste_b:chipselect
+	wire  [31:0] mm_interconnect_0_soma_teste_b_s1_readdata;                // soma_teste_b:readdata -> mm_interconnect_0:soma_teste_b_s1_readdata
+	wire   [1:0] mm_interconnect_0_soma_teste_b_s1_address;                 // mm_interconnect_0:soma_teste_b_s1_address -> soma_teste_b:address
+	wire         mm_interconnect_0_soma_teste_b_s1_write;                   // mm_interconnect_0:soma_teste_b_s1_write -> soma_teste_b:write_n
+	wire  [31:0] mm_interconnect_0_soma_teste_b_s1_writedata;               // mm_interconnect_0:soma_teste_b_s1_writedata -> soma_teste_b:writedata
+	wire  [31:0] mm_interconnect_0_soma_teste_y_s1_readdata;                // soma_teste_y:readdata -> mm_interconnect_0:soma_teste_y_s1_readdata
+	wire   [1:0] mm_interconnect_0_soma_teste_y_s1_address;                 // mm_interconnect_0:soma_teste_y_s1_address -> soma_teste_y:address
+	wire         mm_interconnect_0_soma_start_s1_chipselect;                // mm_interconnect_0:soma_start_s1_chipselect -> soma_start:chipselect
+	wire  [31:0] mm_interconnect_0_soma_start_s1_readdata;                  // soma_start:readdata -> mm_interconnect_0:soma_start_s1_readdata
+	wire   [1:0] mm_interconnect_0_soma_start_s1_address;                   // mm_interconnect_0:soma_start_s1_address -> soma_start:address
+	wire         mm_interconnect_0_soma_start_s1_write;                     // mm_interconnect_0:soma_start_s1_write -> soma_start:write_n
+	wire  [31:0] mm_interconnect_0_soma_start_s1_writedata;                 // mm_interconnect_0:soma_start_s1_writedata -> soma_start:writedata
+	wire  [31:0] mm_interconnect_0_soma_done_s1_readdata;                   // soma_done:readdata -> mm_interconnect_0:soma_done_s1_readdata
+	wire   [1:0] mm_interconnect_0_soma_done_s1_address;                    // mm_interconnect_0:soma_done_s1_address -> soma_done:address
+	wire  [31:0] mm_interconnect_0_fir_teste_y_s1_readdata;                 // fir_teste_y:readdata -> mm_interconnect_0:fir_teste_y_s1_readdata
+	wire   [1:0] mm_interconnect_0_fir_teste_y_s1_address;                  // mm_interconnect_0:fir_teste_y_s1_address -> fir_teste_y:address
+	wire         mm_interconnect_0_fir_teste_b_s1_chipselect;               // mm_interconnect_0:fir_teste_b_s1_chipselect -> fir_teste_b:chipselect
+	wire  [31:0] mm_interconnect_0_fir_teste_b_s1_readdata;                 // fir_teste_b:readdata -> mm_interconnect_0:fir_teste_b_s1_readdata
+	wire   [1:0] mm_interconnect_0_fir_teste_b_s1_address;                  // mm_interconnect_0:fir_teste_b_s1_address -> fir_teste_b:address
+	wire         mm_interconnect_0_fir_teste_b_s1_write;                    // mm_interconnect_0:fir_teste_b_s1_write -> fir_teste_b:write_n
+	wire  [31:0] mm_interconnect_0_fir_teste_b_s1_writedata;                // mm_interconnect_0:fir_teste_b_s1_writedata -> fir_teste_b:writedata
+	wire         mm_interconnect_0_fir_teste_a_s1_chipselect;               // mm_interconnect_0:fir_teste_a_s1_chipselect -> fir_teste_a:chipselect
+	wire  [31:0] mm_interconnect_0_fir_teste_a_s1_readdata;                 // fir_teste_a:readdata -> mm_interconnect_0:fir_teste_a_s1_readdata
+	wire   [1:0] mm_interconnect_0_fir_teste_a_s1_address;                  // mm_interconnect_0:fir_teste_a_s1_address -> fir_teste_a:address
+	wire         mm_interconnect_0_fir_teste_a_s1_write;                    // mm_interconnect_0:fir_teste_a_s1_write -> fir_teste_a:write_n
+	wire  [31:0] mm_interconnect_0_fir_teste_a_s1_writedata;                // mm_interconnect_0:fir_teste_a_s1_writedata -> fir_teste_a:writedata
+	wire         mm_interconnect_0_fir_start_s1_chipselect;                 // mm_interconnect_0:fir_start_s1_chipselect -> fir_start:chipselect
+	wire  [31:0] mm_interconnect_0_fir_start_s1_readdata;                   // fir_start:readdata -> mm_interconnect_0:fir_start_s1_readdata
+	wire   [1:0] mm_interconnect_0_fir_start_s1_address;                    // mm_interconnect_0:fir_start_s1_address -> fir_start:address
+	wire         mm_interconnect_0_fir_start_s1_write;                      // mm_interconnect_0:fir_start_s1_write -> fir_start:write_n
+	wire  [31:0] mm_interconnect_0_fir_start_s1_writedata;                  // mm_interconnect_0:fir_start_s1_writedata -> fir_start:writedata
+	wire  [31:0] mm_interconnect_0_fir_done_s1_readdata;                    // fir_done:readdata -> mm_interconnect_0:fir_done_s1_readdata
+	wire   [1:0] mm_interconnect_0_fir_done_s1_address;                     // mm_interconnect_0:fir_done_s1_address -> fir_done:address
+	wire         mm_interconnect_0_fir_nsamples_s1_chipselect;              // mm_interconnect_0:fir_nsamples_s1_chipselect -> fir_nsamples:chipselect
+	wire  [31:0] mm_interconnect_0_fir_nsamples_s1_readdata;                // fir_nsamples:readdata -> mm_interconnect_0:fir_nsamples_s1_readdata
+	wire   [1:0] mm_interconnect_0_fir_nsamples_s1_address;                 // mm_interconnect_0:fir_nsamples_s1_address -> fir_nsamples:address
+	wire         mm_interconnect_0_fir_nsamples_s1_write;                   // mm_interconnect_0:fir_nsamples_s1_write -> fir_nsamples:write_n
+	wire  [31:0] mm_interconnect_0_fir_nsamples_s1_writedata;               // mm_interconnect_0:fir_nsamples_s1_writedata -> fir_nsamples:writedata
+	wire         mm_interconnect_0_fir_ntaps_s1_chipselect;                 // mm_interconnect_0:fir_ntaps_s1_chipselect -> fir_ntaps:chipselect
+	wire  [31:0] mm_interconnect_0_fir_ntaps_s1_readdata;                   // fir_ntaps:readdata -> mm_interconnect_0:fir_ntaps_s1_readdata
+	wire   [1:0] mm_interconnect_0_fir_ntaps_s1_address;                    // mm_interconnect_0:fir_ntaps_s1_address -> fir_ntaps:address
+	wire         mm_interconnect_0_fir_ntaps_s1_write;                      // mm_interconnect_0:fir_ntaps_s1_write -> fir_ntaps:write_n
+	wire  [31:0] mm_interconnect_0_fir_ntaps_s1_writedata;                  // mm_interconnect_0:fir_ntaps_s1_writedata -> fir_ntaps:writedata
+	wire  [31:0] mm_interconnect_0_fir_sw_s1_readdata;                      // fir_sw:readdata -> mm_interconnect_0:fir_sw_s1_readdata
+	wire   [1:0] mm_interconnect_0_fir_sw_s1_address;                       // mm_interconnect_0:fir_sw_s1_address -> fir_sw:address
 	wire  [31:0] hps_only_master_master_readdata;                           // mm_interconnect_1:hps_only_master_master_readdata -> hps_only_master:master_readdata
 	wire         hps_only_master_master_waitrequest;                        // mm_interconnect_1:hps_only_master_master_waitrequest -> hps_only_master:master_waitrequest
 	wire  [31:0] hps_only_master_master_address;                            // hps_only_master:master_address -> mm_interconnect_1:hps_only_master_master_address
@@ -353,8 +500,8 @@ module soc_system (
 	wire  [31:0] hps_0_f2h_irq1_irq;                                        // irq_mapper_001:sender_irq -> hps_0:f2h_irq_p1
 	wire  [31:0] intr_capturer_0_interrupt_receiver_irq;                    // irq_mapper_002:sender_irq -> intr_capturer_0:interrupt_in
 	wire         irq_mapper_receiver0_irq;                                  // jtag_uart:av_irq -> [irq_mapper:receiver0_irq, irq_mapper_002:receiver0_irq]
-	wire         rst_controller_reset_out_reset;                            // rst_controller:reset_out -> [adc_buf:reset, adc_buf:reset2, adc_config:reset_n, adc_contador:reset_n, adc_divisor:reset_n, adc_done:reset_n, adc_namostras:reset_n, adc_start:reset_n, fft_bfp_exponent:reset_n, fft_inverse:reset_n, fft_wrapper_done:reset_n, fft_wrapper_start:reset_n, fft_xn_imag:reset, fft_xn_imag:reset2, fft_xn_re:reset, fft_xn_re:reset2, fft_yn_imag:reset, fft_yn_imag:reset2, fft_yn_re:reset, fft_yn_re:reset2, intr_capturer_0:rst_n, irq_mapper_002:reset, jtag_uart:rst_n, mm_interconnect_0:fpga_only_master_clk_reset_reset_bridge_in_reset_reset, mm_interconnect_0:onchip_memory2_0_reset1_reset_bridge_in_reset_reset, mm_interconnect_1:hps_only_master_clk_reset_reset_bridge_in_reset_reset, mm_interconnect_1:hps_only_master_master_translator_reset_reset_bridge_in_reset_reset, onchip_memory2_0:reset, rst_translator:in_reset, sysid_qsys:reset_n]
-	wire         rst_controller_reset_out_reset_req;                        // rst_controller:reset_req -> [adc_buf:reset_req, adc_buf:reset_req2, fft_xn_imag:reset_req, fft_xn_imag:reset_req2, fft_xn_re:reset_req, fft_xn_re:reset_req2, fft_yn_imag:reset_req, fft_yn_imag:reset_req2, fft_yn_re:reset_req, fft_yn_re:reset_req2, onchip_memory2_0:reset_req, rst_translator:reset_req_in]
+	wire         rst_controller_reset_out_reset;                            // rst_controller:reset_out -> [adc_buf:reset, adc_buf:reset2, adc_config:reset_n, adc_contador:reset_n, adc_divisor:reset_n, adc_done:reset_n, adc_namostras:reset_n, adc_start:reset_n, fft_bfp_exponent:reset_n, fft_inverse:reset_n, fft_wrapper_done:reset_n, fft_wrapper_start:reset_n, fft_xn_imag:reset, fft_xn_imag:reset2, fft_xn_re:reset, fft_xn_re:reset2, fft_yn_imag:reset, fft_yn_imag:reset2, fft_yn_re:reset, fft_yn_re:reset2, fir_done:reset_n, fir_h:reset, fir_h:reset2, fir_nsamples:reset_n, fir_ntaps:reset_n, fir_start:reset_n, fir_sw:reset_n, fir_teste_a:reset_n, fir_teste_b:reset_n, fir_teste_y:reset_n, fir_x:reset, fir_x:reset2, fir_y:reset, fir_y:reset2, intr_capturer_0:rst_n, irq_mapper_002:reset, jtag_uart:rst_n, mm_interconnect_0:fpga_only_master_clk_reset_reset_bridge_in_reset_reset, mm_interconnect_0:onchip_memory2_0_reset1_reset_bridge_in_reset_reset, mm_interconnect_1:hps_only_master_clk_reset_reset_bridge_in_reset_reset, mm_interconnect_1:hps_only_master_master_translator_reset_reset_bridge_in_reset_reset, onchip_memory2_0:reset, rst_translator:in_reset, soma_a:reset, soma_a:reset2, soma_b:reset, soma_b:reset2, soma_done:reset_n, soma_start:reset_n, soma_teste_a:reset_n, soma_teste_b:reset_n, soma_teste_y:reset_n, soma_y:reset, soma_y:reset2, sysid_qsys:reset_n]
+	wire         rst_controller_reset_out_reset_req;                        // rst_controller:reset_req -> [adc_buf:reset_req, adc_buf:reset_req2, fft_xn_imag:reset_req, fft_xn_imag:reset_req2, fft_xn_re:reset_req, fft_xn_re:reset_req2, fft_yn_imag:reset_req, fft_yn_imag:reset_req2, fft_yn_re:reset_req, fft_yn_re:reset_req2, fir_h:reset_req, fir_h:reset_req2, fir_x:reset_req, fir_x:reset_req2, fir_y:reset_req, fir_y:reset_req2, onchip_memory2_0:reset_req, rst_translator:reset_req_in, soma_a:reset_req, soma_a:reset_req2, soma_b:reset_req, soma_b:reset_req2, soma_y:reset_req, soma_y:reset_req2]
 	wire         rst_controller_001_reset_out_reset;                        // rst_controller_001:reset_out -> [mm_interconnect_0:hps_0_h2f_axi_master_agent_clk_reset_reset_bridge_in_reset_reset, mm_interconnect_1:hps_0_f2h_axi_slave_agent_reset_sink_reset_bridge_in_reset_reset]
 
 	soc_system_fft_bfp_exponent fft_bfp_exponent (
@@ -855,6 +1002,278 @@ module soc_system (
 		.in_port  (adc_contador_export)                         // external_connection.export
 	);
 
+	soc_system_adc_divisor soma_teste_a (
+		.clk        (clk_clk),                                      //                 clk.clk
+		.reset_n    (~rst_controller_reset_out_reset),              //               reset.reset_n
+		.address    (mm_interconnect_0_soma_teste_a_s1_address),    //                  s1.address
+		.write_n    (~mm_interconnect_0_soma_teste_a_s1_write),     //                    .write_n
+		.writedata  (mm_interconnect_0_soma_teste_a_s1_writedata),  //                    .writedata
+		.chipselect (mm_interconnect_0_soma_teste_a_s1_chipselect), //                    .chipselect
+		.readdata   (mm_interconnect_0_soma_teste_a_s1_readdata),   //                    .readdata
+		.out_port   (soma_teste_a_export)                           // external_connection.export
+	);
+
+	soc_system_adc_divisor soma_teste_b (
+		.clk        (clk_clk),                                      //                 clk.clk
+		.reset_n    (~rst_controller_reset_out_reset),              //               reset.reset_n
+		.address    (mm_interconnect_0_soma_teste_b_s1_address),    //                  s1.address
+		.write_n    (~mm_interconnect_0_soma_teste_b_s1_write),     //                    .write_n
+		.writedata  (mm_interconnect_0_soma_teste_b_s1_writedata),  //                    .writedata
+		.chipselect (mm_interconnect_0_soma_teste_b_s1_chipselect), //                    .chipselect
+		.readdata   (mm_interconnect_0_soma_teste_b_s1_readdata),   //                    .readdata
+		.out_port   (soma_teste_b_export)                           // external_connection.export
+	);
+
+	soc_system_adc_contador soma_teste_y (
+		.clk      (clk_clk),                                    //                 clk.clk
+		.reset_n  (~rst_controller_reset_out_reset),            //               reset.reset_n
+		.address  (mm_interconnect_0_soma_teste_y_s1_address),  //                  s1.address
+		.readdata (mm_interconnect_0_soma_teste_y_s1_readdata), //                    .readdata
+		.in_port  (soma_teste_y_export)                         // external_connection.export
+	);
+
+	soc_system_soma_a soma_a (
+		.clk         (clk_clk),                                //   clk1.clk
+		.address     (soma_a_address),                         //     s1.address
+		.clken       (soma_a_clken),                           //       .clken
+		.chipselect  (soma_a_chipselect),                      //       .chipselect
+		.write       (soma_a_write),                           //       .write
+		.readdata    (soma_a_readdata),                        //       .readdata
+		.writedata   (soma_a_writedata),                       //       .writedata
+		.byteenable  (soma_a_byteenable),                      //       .byteenable
+		.reset       (rst_controller_reset_out_reset),         // reset1.reset
+		.reset_req   (rst_controller_reset_out_reset_req),     //       .reset_req
+		.address2    (mm_interconnect_0_soma_a_s2_address),    //     s2.address
+		.chipselect2 (mm_interconnect_0_soma_a_s2_chipselect), //       .chipselect
+		.clken2      (mm_interconnect_0_soma_a_s2_clken),      //       .clken
+		.write2      (mm_interconnect_0_soma_a_s2_write),      //       .write
+		.readdata2   (mm_interconnect_0_soma_a_s2_readdata),   //       .readdata
+		.writedata2  (mm_interconnect_0_soma_a_s2_writedata),  //       .writedata
+		.byteenable2 (mm_interconnect_0_soma_a_s2_byteenable), //       .byteenable
+		.clk2        (clk_clk),                                //   clk2.clk
+		.reset2      (rst_controller_reset_out_reset),         // reset2.reset
+		.reset_req2  (rst_controller_reset_out_reset_req),     //       .reset_req
+		.freeze      (1'b0)                                    // (terminated)
+	);
+
+	soc_system_soma_b soma_b (
+		.clk         (clk_clk),                                //   clk1.clk
+		.address     (soma_b_address),                         //     s1.address
+		.clken       (soma_b_clken),                           //       .clken
+		.chipselect  (soma_b_chipselect),                      //       .chipselect
+		.write       (soma_b_write),                           //       .write
+		.readdata    (soma_b_readdata),                        //       .readdata
+		.writedata   (soma_b_writedata),                       //       .writedata
+		.byteenable  (soma_b_byteenable),                      //       .byteenable
+		.reset       (rst_controller_reset_out_reset),         // reset1.reset
+		.reset_req   (rst_controller_reset_out_reset_req),     //       .reset_req
+		.address2    (mm_interconnect_0_soma_b_s2_address),    //     s2.address
+		.chipselect2 (mm_interconnect_0_soma_b_s2_chipselect), //       .chipselect
+		.clken2      (mm_interconnect_0_soma_b_s2_clken),      //       .clken
+		.write2      (mm_interconnect_0_soma_b_s2_write),      //       .write
+		.readdata2   (mm_interconnect_0_soma_b_s2_readdata),   //       .readdata
+		.writedata2  (mm_interconnect_0_soma_b_s2_writedata),  //       .writedata
+		.byteenable2 (mm_interconnect_0_soma_b_s2_byteenable), //       .byteenable
+		.clk2        (clk_clk),                                //   clk2.clk
+		.reset2      (rst_controller_reset_out_reset),         // reset2.reset
+		.reset_req2  (rst_controller_reset_out_reset_req),     //       .reset_req
+		.freeze      (1'b0)                                    // (terminated)
+	);
+
+	soc_system_soma_y soma_y (
+		.clk         (clk_clk),                                //   clk1.clk
+		.address     (soma_y_address),                         //     s1.address
+		.clken       (soma_y_clken),                           //       .clken
+		.chipselect  (soma_y_chipselect),                      //       .chipselect
+		.write       (soma_y_write),                           //       .write
+		.readdata    (soma_y_readdata),                        //       .readdata
+		.writedata   (soma_y_writedata),                       //       .writedata
+		.byteenable  (soma_y_byteenable),                      //       .byteenable
+		.reset       (rst_controller_reset_out_reset),         // reset1.reset
+		.reset_req   (rst_controller_reset_out_reset_req),     //       .reset_req
+		.address2    (mm_interconnect_0_soma_y_s2_address),    //     s2.address
+		.chipselect2 (mm_interconnect_0_soma_y_s2_chipselect), //       .chipselect
+		.clken2      (mm_interconnect_0_soma_y_s2_clken),      //       .clken
+		.write2      (mm_interconnect_0_soma_y_s2_write),      //       .write
+		.readdata2   (mm_interconnect_0_soma_y_s2_readdata),   //       .readdata
+		.writedata2  (mm_interconnect_0_soma_y_s2_writedata),  //       .writedata
+		.byteenable2 (mm_interconnect_0_soma_y_s2_byteenable), //       .byteenable
+		.clk2        (clk_clk),                                //   clk2.clk
+		.reset2      (rst_controller_reset_out_reset),         // reset2.reset
+		.reset_req2  (rst_controller_reset_out_reset_req),     //       .reset_req
+		.freeze      (1'b0)                                    // (terminated)
+	);
+
+	soc_system_fft_inverse soma_start (
+		.clk        (clk_clk),                                    //                 clk.clk
+		.reset_n    (~rst_controller_reset_out_reset),            //               reset.reset_n
+		.address    (mm_interconnect_0_soma_start_s1_address),    //                  s1.address
+		.write_n    (~mm_interconnect_0_soma_start_s1_write),     //                    .write_n
+		.writedata  (mm_interconnect_0_soma_start_s1_writedata),  //                    .writedata
+		.chipselect (mm_interconnect_0_soma_start_s1_chipselect), //                    .chipselect
+		.readdata   (mm_interconnect_0_soma_start_s1_readdata),   //                    .readdata
+		.out_port   (soma_start_export)                           // external_connection.export
+	);
+
+	soc_system_fft_wrapper_done soma_done (
+		.clk      (clk_clk),                                 //                 clk.clk
+		.reset_n  (~rst_controller_reset_out_reset),         //               reset.reset_n
+		.address  (mm_interconnect_0_soma_done_s1_address),  //                  s1.address
+		.readdata (mm_interconnect_0_soma_done_s1_readdata), //                    .readdata
+		.in_port  (soma_done_export)                         // external_connection.export
+	);
+
+	soc_system_fft_wrapper_done fir_done (
+		.clk      (clk_clk),                                //                 clk.clk
+		.reset_n  (~rst_controller_reset_out_reset),        //               reset.reset_n
+		.address  (mm_interconnect_0_fir_done_s1_address),  //                  s1.address
+		.readdata (mm_interconnect_0_fir_done_s1_readdata), //                    .readdata
+		.in_port  (fir_done_export)                         // external_connection.export
+	);
+
+	soc_system_fir_h fir_h (
+		.clk         (clk_clk),                               //   clk1.clk
+		.address     (fir_h_address),                         //     s1.address
+		.clken       (fir_h_clken),                           //       .clken
+		.chipselect  (fir_h_chipselect),                      //       .chipselect
+		.write       (fir_h_write),                           //       .write
+		.readdata    (fir_h_readdata),                        //       .readdata
+		.writedata   (fir_h_writedata),                       //       .writedata
+		.byteenable  (fir_h_byteenable),                      //       .byteenable
+		.reset       (rst_controller_reset_out_reset),        // reset1.reset
+		.reset_req   (rst_controller_reset_out_reset_req),    //       .reset_req
+		.address2    (mm_interconnect_0_fir_h_s2_address),    //     s2.address
+		.chipselect2 (mm_interconnect_0_fir_h_s2_chipselect), //       .chipselect
+		.clken2      (mm_interconnect_0_fir_h_s2_clken),      //       .clken
+		.write2      (mm_interconnect_0_fir_h_s2_write),      //       .write
+		.readdata2   (mm_interconnect_0_fir_h_s2_readdata),   //       .readdata
+		.writedata2  (mm_interconnect_0_fir_h_s2_writedata),  //       .writedata
+		.byteenable2 (mm_interconnect_0_fir_h_s2_byteenable), //       .byteenable
+		.clk2        (clk_clk),                               //   clk2.clk
+		.reset2      (rst_controller_reset_out_reset),        // reset2.reset
+		.reset_req2  (rst_controller_reset_out_reset_req),    //       .reset_req
+		.freeze      (1'b0)                                   // (terminated)
+	);
+
+	soc_system_adc_divisor fir_nsamples (
+		.clk        (clk_clk),                                      //                 clk.clk
+		.reset_n    (~rst_controller_reset_out_reset),              //               reset.reset_n
+		.address    (mm_interconnect_0_fir_nsamples_s1_address),    //                  s1.address
+		.write_n    (~mm_interconnect_0_fir_nsamples_s1_write),     //                    .write_n
+		.writedata  (mm_interconnect_0_fir_nsamples_s1_writedata),  //                    .writedata
+		.chipselect (mm_interconnect_0_fir_nsamples_s1_chipselect), //                    .chipselect
+		.readdata   (mm_interconnect_0_fir_nsamples_s1_readdata),   //                    .readdata
+		.out_port   (fir_nsamples_export)                           // external_connection.export
+	);
+
+	soc_system_adc_divisor fir_ntaps (
+		.clk        (clk_clk),                                   //                 clk.clk
+		.reset_n    (~rst_controller_reset_out_reset),           //               reset.reset_n
+		.address    (mm_interconnect_0_fir_ntaps_s1_address),    //                  s1.address
+		.write_n    (~mm_interconnect_0_fir_ntaps_s1_write),     //                    .write_n
+		.writedata  (mm_interconnect_0_fir_ntaps_s1_writedata),  //                    .writedata
+		.chipselect (mm_interconnect_0_fir_ntaps_s1_chipselect), //                    .chipselect
+		.readdata   (mm_interconnect_0_fir_ntaps_s1_readdata),   //                    .readdata
+		.out_port   (fir_ntaps_export)                           // external_connection.export
+	);
+
+	soc_system_fft_inverse fir_start (
+		.clk        (clk_clk),                                   //                 clk.clk
+		.reset_n    (~rst_controller_reset_out_reset),           //               reset.reset_n
+		.address    (mm_interconnect_0_fir_start_s1_address),    //                  s1.address
+		.write_n    (~mm_interconnect_0_fir_start_s1_write),     //                    .write_n
+		.writedata  (mm_interconnect_0_fir_start_s1_writedata),  //                    .writedata
+		.chipselect (mm_interconnect_0_fir_start_s1_chipselect), //                    .chipselect
+		.readdata   (mm_interconnect_0_fir_start_s1_readdata),   //                    .readdata
+		.out_port   (fir_start_export)                           // external_connection.export
+	);
+
+	soc_system_fir_sw fir_sw (
+		.clk      (clk_clk),                              //                 clk.clk
+		.reset_n  (~rst_controller_reset_out_reset),      //               reset.reset_n
+		.address  (mm_interconnect_0_fir_sw_s1_address),  //                  s1.address
+		.readdata (mm_interconnect_0_fir_sw_s1_readdata), //                    .readdata
+		.in_port  (fir_sw_export)                         // external_connection.export
+	);
+
+	soc_system_adc_divisor fir_teste_a (
+		.clk        (clk_clk),                                     //                 clk.clk
+		.reset_n    (~rst_controller_reset_out_reset),             //               reset.reset_n
+		.address    (mm_interconnect_0_fir_teste_a_s1_address),    //                  s1.address
+		.write_n    (~mm_interconnect_0_fir_teste_a_s1_write),     //                    .write_n
+		.writedata  (mm_interconnect_0_fir_teste_a_s1_writedata),  //                    .writedata
+		.chipselect (mm_interconnect_0_fir_teste_a_s1_chipselect), //                    .chipselect
+		.readdata   (mm_interconnect_0_fir_teste_a_s1_readdata),   //                    .readdata
+		.out_port   (fir_teste_a_export)                           // external_connection.export
+	);
+
+	soc_system_adc_divisor fir_teste_b (
+		.clk        (clk_clk),                                     //                 clk.clk
+		.reset_n    (~rst_controller_reset_out_reset),             //               reset.reset_n
+		.address    (mm_interconnect_0_fir_teste_b_s1_address),    //                  s1.address
+		.write_n    (~mm_interconnect_0_fir_teste_b_s1_write),     //                    .write_n
+		.writedata  (mm_interconnect_0_fir_teste_b_s1_writedata),  //                    .writedata
+		.chipselect (mm_interconnect_0_fir_teste_b_s1_chipselect), //                    .chipselect
+		.readdata   (mm_interconnect_0_fir_teste_b_s1_readdata),   //                    .readdata
+		.out_port   (fir_teste_b_export)                           // external_connection.export
+	);
+
+	soc_system_adc_contador fir_teste_y (
+		.clk      (clk_clk),                                   //                 clk.clk
+		.reset_n  (~rst_controller_reset_out_reset),           //               reset.reset_n
+		.address  (mm_interconnect_0_fir_teste_y_s1_address),  //                  s1.address
+		.readdata (mm_interconnect_0_fir_teste_y_s1_readdata), //                    .readdata
+		.in_port  (fir_teste_y_export)                         // external_connection.export
+	);
+
+	soc_system_fir_x fir_x (
+		.clk         (clk_clk),                               //   clk1.clk
+		.address     (fir_x_address),                         //     s1.address
+		.clken       (fir_x_clken),                           //       .clken
+		.chipselect  (fir_x_chipselect),                      //       .chipselect
+		.write       (fir_x_write),                           //       .write
+		.readdata    (fir_x_readdata),                        //       .readdata
+		.writedata   (fir_x_writedata),                       //       .writedata
+		.byteenable  (fir_x_byteenable),                      //       .byteenable
+		.reset       (rst_controller_reset_out_reset),        // reset1.reset
+		.reset_req   (rst_controller_reset_out_reset_req),    //       .reset_req
+		.address2    (mm_interconnect_0_fir_x_s2_address),    //     s2.address
+		.chipselect2 (mm_interconnect_0_fir_x_s2_chipselect), //       .chipselect
+		.clken2      (mm_interconnect_0_fir_x_s2_clken),      //       .clken
+		.write2      (mm_interconnect_0_fir_x_s2_write),      //       .write
+		.readdata2   (mm_interconnect_0_fir_x_s2_readdata),   //       .readdata
+		.writedata2  (mm_interconnect_0_fir_x_s2_writedata),  //       .writedata
+		.byteenable2 (mm_interconnect_0_fir_x_s2_byteenable), //       .byteenable
+		.clk2        (clk_clk),                               //   clk2.clk
+		.reset2      (rst_controller_reset_out_reset),        // reset2.reset
+		.reset_req2  (rst_controller_reset_out_reset_req),    //       .reset_req
+		.freeze      (1'b0)                                   // (terminated)
+	);
+
+	soc_system_fir_y fir_y (
+		.clk         (clk_clk),                               //   clk1.clk
+		.address     (fir_y_address),                         //     s1.address
+		.clken       (fir_y_clken),                           //       .clken
+		.chipselect  (fir_y_chipselect),                      //       .chipselect
+		.write       (fir_y_write),                           //       .write
+		.readdata    (fir_y_readdata),                        //       .readdata
+		.writedata   (fir_y_writedata),                       //       .writedata
+		.byteenable  (fir_y_byteenable),                      //       .byteenable
+		.reset       (rst_controller_reset_out_reset),        // reset1.reset
+		.reset_req   (rst_controller_reset_out_reset_req),    //       .reset_req
+		.address2    (mm_interconnect_0_fir_y_s2_address),    //     s2.address
+		.chipselect2 (mm_interconnect_0_fir_y_s2_chipselect), //       .chipselect
+		.clken2      (mm_interconnect_0_fir_y_s2_clken),      //       .clken
+		.write2      (mm_interconnect_0_fir_y_s2_write),      //       .write
+		.readdata2   (mm_interconnect_0_fir_y_s2_readdata),   //       .readdata
+		.writedata2  (mm_interconnect_0_fir_y_s2_writedata),  //       .writedata
+		.byteenable2 (mm_interconnect_0_fir_y_s2_byteenable), //       .byteenable
+		.clk2        (clk_clk),                               //   clk2.clk
+		.reset2      (rst_controller_reset_out_reset),        // reset2.reset
+		.reset_req2  (rst_controller_reset_out_reset_req),    //       .reset_req
+		.freeze      (1'b0)                                   // (terminated)
+	);
+
 	soc_system_mm_interconnect_0 mm_interconnect_0 (
 		.hps_0_h2f_axi_master_awid                                        (hps_0_h2f_axi_master_awid),                                 //                                       hps_0_h2f_axi_master.awid
 		.hps_0_h2f_axi_master_awaddr                                      (hps_0_h2f_axi_master_awaddr),                               //                                                           .awaddr
@@ -1013,6 +1432,58 @@ module soc_system (
 		.fft_yn_re_s2_byteenable                                          (mm_interconnect_0_fft_yn_re_s2_byteenable),                 //                                                           .byteenable
 		.fft_yn_re_s2_chipselect                                          (mm_interconnect_0_fft_yn_re_s2_chipselect),                 //                                                           .chipselect
 		.fft_yn_re_s2_clken                                               (mm_interconnect_0_fft_yn_re_s2_clken),                      //                                                           .clken
+		.fir_done_s1_address                                              (mm_interconnect_0_fir_done_s1_address),                     //                                                fir_done_s1.address
+		.fir_done_s1_readdata                                             (mm_interconnect_0_fir_done_s1_readdata),                    //                                                           .readdata
+		.fir_h_s2_address                                                 (mm_interconnect_0_fir_h_s2_address),                        //                                                   fir_h_s2.address
+		.fir_h_s2_write                                                   (mm_interconnect_0_fir_h_s2_write),                          //                                                           .write
+		.fir_h_s2_readdata                                                (mm_interconnect_0_fir_h_s2_readdata),                       //                                                           .readdata
+		.fir_h_s2_writedata                                               (mm_interconnect_0_fir_h_s2_writedata),                      //                                                           .writedata
+		.fir_h_s2_byteenable                                              (mm_interconnect_0_fir_h_s2_byteenable),                     //                                                           .byteenable
+		.fir_h_s2_chipselect                                              (mm_interconnect_0_fir_h_s2_chipselect),                     //                                                           .chipselect
+		.fir_h_s2_clken                                                   (mm_interconnect_0_fir_h_s2_clken),                          //                                                           .clken
+		.fir_nsamples_s1_address                                          (mm_interconnect_0_fir_nsamples_s1_address),                 //                                            fir_nsamples_s1.address
+		.fir_nsamples_s1_write                                            (mm_interconnect_0_fir_nsamples_s1_write),                   //                                                           .write
+		.fir_nsamples_s1_readdata                                         (mm_interconnect_0_fir_nsamples_s1_readdata),                //                                                           .readdata
+		.fir_nsamples_s1_writedata                                        (mm_interconnect_0_fir_nsamples_s1_writedata),               //                                                           .writedata
+		.fir_nsamples_s1_chipselect                                       (mm_interconnect_0_fir_nsamples_s1_chipselect),              //                                                           .chipselect
+		.fir_ntaps_s1_address                                             (mm_interconnect_0_fir_ntaps_s1_address),                    //                                               fir_ntaps_s1.address
+		.fir_ntaps_s1_write                                               (mm_interconnect_0_fir_ntaps_s1_write),                      //                                                           .write
+		.fir_ntaps_s1_readdata                                            (mm_interconnect_0_fir_ntaps_s1_readdata),                   //                                                           .readdata
+		.fir_ntaps_s1_writedata                                           (mm_interconnect_0_fir_ntaps_s1_writedata),                  //                                                           .writedata
+		.fir_ntaps_s1_chipselect                                          (mm_interconnect_0_fir_ntaps_s1_chipselect),                 //                                                           .chipselect
+		.fir_start_s1_address                                             (mm_interconnect_0_fir_start_s1_address),                    //                                               fir_start_s1.address
+		.fir_start_s1_write                                               (mm_interconnect_0_fir_start_s1_write),                      //                                                           .write
+		.fir_start_s1_readdata                                            (mm_interconnect_0_fir_start_s1_readdata),                   //                                                           .readdata
+		.fir_start_s1_writedata                                           (mm_interconnect_0_fir_start_s1_writedata),                  //                                                           .writedata
+		.fir_start_s1_chipselect                                          (mm_interconnect_0_fir_start_s1_chipselect),                 //                                                           .chipselect
+		.fir_sw_s1_address                                                (mm_interconnect_0_fir_sw_s1_address),                       //                                                  fir_sw_s1.address
+		.fir_sw_s1_readdata                                               (mm_interconnect_0_fir_sw_s1_readdata),                      //                                                           .readdata
+		.fir_teste_a_s1_address                                           (mm_interconnect_0_fir_teste_a_s1_address),                  //                                             fir_teste_a_s1.address
+		.fir_teste_a_s1_write                                             (mm_interconnect_0_fir_teste_a_s1_write),                    //                                                           .write
+		.fir_teste_a_s1_readdata                                          (mm_interconnect_0_fir_teste_a_s1_readdata),                 //                                                           .readdata
+		.fir_teste_a_s1_writedata                                         (mm_interconnect_0_fir_teste_a_s1_writedata),                //                                                           .writedata
+		.fir_teste_a_s1_chipselect                                        (mm_interconnect_0_fir_teste_a_s1_chipselect),               //                                                           .chipselect
+		.fir_teste_b_s1_address                                           (mm_interconnect_0_fir_teste_b_s1_address),                  //                                             fir_teste_b_s1.address
+		.fir_teste_b_s1_write                                             (mm_interconnect_0_fir_teste_b_s1_write),                    //                                                           .write
+		.fir_teste_b_s1_readdata                                          (mm_interconnect_0_fir_teste_b_s1_readdata),                 //                                                           .readdata
+		.fir_teste_b_s1_writedata                                         (mm_interconnect_0_fir_teste_b_s1_writedata),                //                                                           .writedata
+		.fir_teste_b_s1_chipselect                                        (mm_interconnect_0_fir_teste_b_s1_chipselect),               //                                                           .chipselect
+		.fir_teste_y_s1_address                                           (mm_interconnect_0_fir_teste_y_s1_address),                  //                                             fir_teste_y_s1.address
+		.fir_teste_y_s1_readdata                                          (mm_interconnect_0_fir_teste_y_s1_readdata),                 //                                                           .readdata
+		.fir_x_s2_address                                                 (mm_interconnect_0_fir_x_s2_address),                        //                                                   fir_x_s2.address
+		.fir_x_s2_write                                                   (mm_interconnect_0_fir_x_s2_write),                          //                                                           .write
+		.fir_x_s2_readdata                                                (mm_interconnect_0_fir_x_s2_readdata),                       //                                                           .readdata
+		.fir_x_s2_writedata                                               (mm_interconnect_0_fir_x_s2_writedata),                      //                                                           .writedata
+		.fir_x_s2_byteenable                                              (mm_interconnect_0_fir_x_s2_byteenable),                     //                                                           .byteenable
+		.fir_x_s2_chipselect                                              (mm_interconnect_0_fir_x_s2_chipselect),                     //                                                           .chipselect
+		.fir_x_s2_clken                                                   (mm_interconnect_0_fir_x_s2_clken),                          //                                                           .clken
+		.fir_y_s2_address                                                 (mm_interconnect_0_fir_y_s2_address),                        //                                                   fir_y_s2.address
+		.fir_y_s2_write                                                   (mm_interconnect_0_fir_y_s2_write),                          //                                                           .write
+		.fir_y_s2_readdata                                                (mm_interconnect_0_fir_y_s2_readdata),                       //                                                           .readdata
+		.fir_y_s2_writedata                                               (mm_interconnect_0_fir_y_s2_writedata),                      //                                                           .writedata
+		.fir_y_s2_byteenable                                              (mm_interconnect_0_fir_y_s2_byteenable),                     //                                                           .byteenable
+		.fir_y_s2_chipselect                                              (mm_interconnect_0_fir_y_s2_chipselect),                     //                                                           .chipselect
+		.fir_y_s2_clken                                                   (mm_interconnect_0_fir_y_s2_clken),                          //                                                           .clken
 		.intr_capturer_0_avalon_slave_0_address                           (mm_interconnect_0_intr_capturer_0_avalon_slave_0_address),  //                             intr_capturer_0_avalon_slave_0.address
 		.intr_capturer_0_avalon_slave_0_read                              (mm_interconnect_0_intr_capturer_0_avalon_slave_0_read),     //                                                           .read
 		.intr_capturer_0_avalon_slave_0_readdata                          (mm_interconnect_0_intr_capturer_0_avalon_slave_0_readdata), //                                                           .readdata
@@ -1030,6 +1501,46 @@ module soc_system (
 		.onchip_memory2_0_s1_byteenable                                   (mm_interconnect_0_onchip_memory2_0_s1_byteenable),          //                                                           .byteenable
 		.onchip_memory2_0_s1_chipselect                                   (mm_interconnect_0_onchip_memory2_0_s1_chipselect),          //                                                           .chipselect
 		.onchip_memory2_0_s1_clken                                        (mm_interconnect_0_onchip_memory2_0_s1_clken),               //                                                           .clken
+		.soma_a_s2_address                                                (mm_interconnect_0_soma_a_s2_address),                       //                                                  soma_a_s2.address
+		.soma_a_s2_write                                                  (mm_interconnect_0_soma_a_s2_write),                         //                                                           .write
+		.soma_a_s2_readdata                                               (mm_interconnect_0_soma_a_s2_readdata),                      //                                                           .readdata
+		.soma_a_s2_writedata                                              (mm_interconnect_0_soma_a_s2_writedata),                     //                                                           .writedata
+		.soma_a_s2_byteenable                                             (mm_interconnect_0_soma_a_s2_byteenable),                    //                                                           .byteenable
+		.soma_a_s2_chipselect                                             (mm_interconnect_0_soma_a_s2_chipselect),                    //                                                           .chipselect
+		.soma_a_s2_clken                                                  (mm_interconnect_0_soma_a_s2_clken),                         //                                                           .clken
+		.soma_b_s2_address                                                (mm_interconnect_0_soma_b_s2_address),                       //                                                  soma_b_s2.address
+		.soma_b_s2_write                                                  (mm_interconnect_0_soma_b_s2_write),                         //                                                           .write
+		.soma_b_s2_readdata                                               (mm_interconnect_0_soma_b_s2_readdata),                      //                                                           .readdata
+		.soma_b_s2_writedata                                              (mm_interconnect_0_soma_b_s2_writedata),                     //                                                           .writedata
+		.soma_b_s2_byteenable                                             (mm_interconnect_0_soma_b_s2_byteenable),                    //                                                           .byteenable
+		.soma_b_s2_chipselect                                             (mm_interconnect_0_soma_b_s2_chipselect),                    //                                                           .chipselect
+		.soma_b_s2_clken                                                  (mm_interconnect_0_soma_b_s2_clken),                         //                                                           .clken
+		.soma_done_s1_address                                             (mm_interconnect_0_soma_done_s1_address),                    //                                               soma_done_s1.address
+		.soma_done_s1_readdata                                            (mm_interconnect_0_soma_done_s1_readdata),                   //                                                           .readdata
+		.soma_start_s1_address                                            (mm_interconnect_0_soma_start_s1_address),                   //                                              soma_start_s1.address
+		.soma_start_s1_write                                              (mm_interconnect_0_soma_start_s1_write),                     //                                                           .write
+		.soma_start_s1_readdata                                           (mm_interconnect_0_soma_start_s1_readdata),                  //                                                           .readdata
+		.soma_start_s1_writedata                                          (mm_interconnect_0_soma_start_s1_writedata),                 //                                                           .writedata
+		.soma_start_s1_chipselect                                         (mm_interconnect_0_soma_start_s1_chipselect),                //                                                           .chipselect
+		.soma_teste_a_s1_address                                          (mm_interconnect_0_soma_teste_a_s1_address),                 //                                            soma_teste_a_s1.address
+		.soma_teste_a_s1_write                                            (mm_interconnect_0_soma_teste_a_s1_write),                   //                                                           .write
+		.soma_teste_a_s1_readdata                                         (mm_interconnect_0_soma_teste_a_s1_readdata),                //                                                           .readdata
+		.soma_teste_a_s1_writedata                                        (mm_interconnect_0_soma_teste_a_s1_writedata),               //                                                           .writedata
+		.soma_teste_a_s1_chipselect                                       (mm_interconnect_0_soma_teste_a_s1_chipselect),              //                                                           .chipselect
+		.soma_teste_b_s1_address                                          (mm_interconnect_0_soma_teste_b_s1_address),                 //                                            soma_teste_b_s1.address
+		.soma_teste_b_s1_write                                            (mm_interconnect_0_soma_teste_b_s1_write),                   //                                                           .write
+		.soma_teste_b_s1_readdata                                         (mm_interconnect_0_soma_teste_b_s1_readdata),                //                                                           .readdata
+		.soma_teste_b_s1_writedata                                        (mm_interconnect_0_soma_teste_b_s1_writedata),               //                                                           .writedata
+		.soma_teste_b_s1_chipselect                                       (mm_interconnect_0_soma_teste_b_s1_chipselect),              //                                                           .chipselect
+		.soma_teste_y_s1_address                                          (mm_interconnect_0_soma_teste_y_s1_address),                 //                                            soma_teste_y_s1.address
+		.soma_teste_y_s1_readdata                                         (mm_interconnect_0_soma_teste_y_s1_readdata),                //                                                           .readdata
+		.soma_y_s2_address                                                (mm_interconnect_0_soma_y_s2_address),                       //                                                  soma_y_s2.address
+		.soma_y_s2_write                                                  (mm_interconnect_0_soma_y_s2_write),                         //                                                           .write
+		.soma_y_s2_readdata                                               (mm_interconnect_0_soma_y_s2_readdata),                      //                                                           .readdata
+		.soma_y_s2_writedata                                              (mm_interconnect_0_soma_y_s2_writedata),                     //                                                           .writedata
+		.soma_y_s2_byteenable                                             (mm_interconnect_0_soma_y_s2_byteenable),                    //                                                           .byteenable
+		.soma_y_s2_chipselect                                             (mm_interconnect_0_soma_y_s2_chipselect),                    //                                                           .chipselect
+		.soma_y_s2_clken                                                  (mm_interconnect_0_soma_y_s2_clken),                         //                                                           .clken
 		.sysid_qsys_control_slave_address                                 (mm_interconnect_0_sysid_qsys_control_slave_address),        //                                   sysid_qsys_control_slave.address
 		.sysid_qsys_control_slave_readdata                                (mm_interconnect_0_sysid_qsys_control_slave_readdata)        //                                                           .readdata
 	);

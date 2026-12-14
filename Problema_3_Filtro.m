@@ -238,11 +238,6 @@ ylabel('Magnitude');
 title(sprintf('Espectro filtrado - Blackman (fc = %d Hz)', fc));
 print(fig17, fullfile(pasta, '17_Blackman_espectro_filtrado.png'), '-dpng');
 
-% ###############################################################
-% ANÁLISE DOS TRECHOS DO SINAL (sinal completo, ruído no final), com o MESMO filtro projetado por janelamento
-% acima (sem fir1)
-% ###############################################################
-
 % Escolha aqui qual das quatro janelas usar nos trechos
 h_trechos    = h_hamming;
 nome_janela  = 'Hamming';
